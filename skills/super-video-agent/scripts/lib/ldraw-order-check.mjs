@@ -658,7 +658,7 @@ export function createModel({ libraryDir, library, placements, classes = {}, loo
  * Does stud s (world {p, a}) of one placement seat in placement r? In r's own frame: the stud axis runs along one of r's
  * axes, the stud lies inside r's box with a margin, and r has walls, tubes or a face within the stud's zone.
  */
-function studInto(model, s, r) {
+export function studInto(model, s, r) {
   const inv = model.invOf(r);
   const p = apply(inv, ...s.p);
   const a = unit(applyDir(inv, ...s.a));
@@ -960,7 +960,9 @@ export function createBuild(model, { ground = model.groundY } = {}) {
       if (Math.abs((v[0] * right[0] + v[1] * right[1] + v[2] * right[2]) / z) > tx || Math.abs((v[0] * up[0] + v[1] * up[1] + v[2] * up[2]) / z) > ty) continue;
       inFrame++;
       let hit = null;
-      for (const i of members) if (pierces(model.P[i], eye, pt)) { hit = i; break; }
+      // (2026-11-29, speed only, same result): a member can be pierced only if the segment meets its box (padded 0.5 LDU), the same
+      // pre-test the placed parts get below; without it a 334-part sub-assembly cost 334 surface tests per ray (94 s per landing)
+      for (const i of members) { const B = model.P[i].box; if (!segBox(eye, pt, [B[0] - 0.5, B[1] - 0.5, B[2] - 0.5, B[3] + 0.5, B[4] + 0.5, B[5] + 0.5])) continue; if (pierces(model.P[i], eye, pt)) { hit = i; break; } }
       if (hit == null) {
         const tested = new Set();
         alongSegment(eye, pt, (q) => {

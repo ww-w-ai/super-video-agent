@@ -3,7 +3,7 @@
 Read this only for a film that shows something being built or assembled in many ordered steps
 (an object put together, a recipe, a construction timelapse), where step data drives the picture.
 Contents: What you need · Required before any render of an LDraw build · One technique: manual and
-3D side by side · Reading a model file (minifig hands, sculpted subjects) · Timeline JSON and the drift guard · A film with no narration ·
+3D side by side · Reading a model file (minifig hands, sculpted subjects; arches, overhangs and strength) · Timeline JSON and the drift guard · A film with no narration ·
 Fit to a target length · Short scenes, each rendered and marked done · Re-rendering what changed
 
 **Every technique here is an example, never a menu** — except the build-order gate below, which is
@@ -407,6 +407,58 @@ vocabulary below. Owner reviews of brick busts (2026-10-26/27, EV-34, EV-35):
 - **Angles** come only from real joints (hinges, click hinges, turntables, ball joints; HINGES above).
 - **From a photo.** For any curved subject, start from a 3D shape matched to reference photos and
   turn it into bricks, rather than placing bricks by hand: `references/photo-to-3d.md`.
+- **Every side from photos (EV-79).** Collect current photos of the real subject's rear and sides as
+  well as its front, and compare renders from those directions too, before the model is shown. A
+  landmark model built only from front views missed the rear stairs and their railings until a
+  separate back-side check (Gwanghwamun gate, 2026-11-29). Record each photo's source, licence and date.
+
+### Arches, overhangs and strength (mega models)
+
+Owner reviews of a landmark gate (2026-11-29, EV-76 to EV-78): real builders shape openings with real
+arch parts, keep the core hollow, carry overhangs on long parts, and prefer the longest part that fits.
+A passing order gate does not by itself show that an overhang is strong.
+
+- **Arches: real arch parts first.** Before shaping any opening, search the whole parts library by
+  title (`^0 Arch`, `Inverted`, curved bricks and slopes with a curved underside) and list every
+  candidate with its span and rise. Half arches (such as 2339) are used in pairs, one turned and
+  mirrored by a proper rotation (never a negative-determinant matrix, MIRRORED above), optionally with
+  a flat middle part to widen the span. Draw the candidates front-on at one scale, side by side, and
+  show that sheet before composing a curve: do not fake the curve with slopes or straight steps while
+  a real arch part or pair fits. The crown at least is a real curved-underside part.
+- **Arch profile check.** List the outline of each opening from its real part geometry (the lowest
+  surface hit by vertical rays across the part, from the jamb to the crown) and the angle of each
+  segment from horizontal. Going up from the floor the angle never rises again (non-increasing from
+  vertical to the flat crown); short part-edge lips (under about 6 LDU) are listed apart. A rise reads
+  as a kink even when every part on its own looks curved. Show the drawing with the angles marked.
+- **Hollow core.** Walls, bases and roofs are not filled solid to the inside: leave the middle empty,
+  stand pillars at intervals and bridge them with large plates. Check that no pillar shows through an
+  opening from the film's cameras.
+- **Overhangs on long parts.** Eaves, roof edges and any cantilever are carried by long plates or
+  bricks that run unbroken from the projecting tip back into the core, with joints staggered between
+  courses; never a chain of short parts. Report each overhang's projecting length against its anchored
+  length.
+- **Long parts first.** Whenever a longer brick, plate or tile fits, choose it: a builder uses long
+  parts, a generator tends to stack many short ones. `scripts/ldraw-long-parts.mjs` is the separate
+  check: it lists every run of same-kind, same-width, same-colour pieces end to end in one course that
+  fewer longer library parts can cover (parts before and after), keeps new seams off the seams of the
+  courses above and below, never touches slopes, curves, arches or parts with "with" in the title, and
+  leaves deliberate same-colour patterns alone with `--keep <regex>` (part id or the item's group
+  `g`). Whether a length exists in that colour is not in the parts library: check the new parts list
+  against a colour catalogue, or pass the allowed ids with `--only`. It writes merged placements only
+  with `--out`.
+- **Static strength (advisory).** `scripts/ldraw-strength.mjs` finds the seated studs and joints
+  (the order gate's own stud test), each part's weight from a mass table the caller supplies (for
+  example catalogue weights per part) and centre of mass, and asks a linear programme
+  (`scripts/ldraw-strength.py`, numpy + scipy) for the load distribution under the model's own weight
+  with the smallest largest utilisation U (tension per stud / T). U ≤ 1 with no unheld part means an
+  admissible distribution exists under its assumptions; it never shows that a real build holds. T is
+  0.98 N per stud by default, taken from StableLego (Liu et al. 2024), whose measurement method is
+  unpublished, so the value is unverified: treat it as an upper limit and keep a clear margin. Static
+  self-weight only: no impact, vibration, creep, handling or people leaning on it. U scales exactly
+  with 1/T. A film that mentions a strength figure says it only after the check ran on the final model,
+  and quotes that run's number.
+- **After any of these changes** rerun `ldraw-order-check.mjs` (and the strength check where the film
+  uses it) on the new model before narration, stills or render.
 
 ## Timeline JSON and the drift guard
 
