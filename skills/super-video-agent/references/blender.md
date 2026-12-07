@@ -83,6 +83,10 @@ photo and render it in Cycles. Test the Cycles device and time one frame first.
   as hard-edged windows and tint the colour under them. When a stray tint appears, switch lights
   off one at a time in test renders to find the one that makes it.
 
+**Brick seams (LEGO covers).** Default look L40y25: bevel 0.025, side gap 0.4 LDU, stacking gap 0.25 LDU,
+no crease. A project's cover renderer applies it always, with no legacy option; covers made with an older
+seam look are re-rendered when reused. Cover rigs with their own seam values keep them until adopted.
+
 **Material (per subject).** Confirmed only on glossy ABS toy bricks: Principled BSDF roughness
 0.09, coat weight 0.6, coat roughness 0.07; 32 samples with denoising looked the same as 64 and
 256. Metal, glass and matte subjects are unverified: tune them on the first film that needs them,

@@ -588,7 +588,7 @@ export function createModel({ libraryDir, library, placements, classes = {}, loo
       }
     if (err > PRECISION_TOL) imprecise.push({ uid: p.uid, part: p.part.id, error: Number(err.toExponential(2)) });
     // MIRRORED (EV-61): a matrix with a negative determinant places the part's mirror image. Renderers that cull back
-    // faces draw it inside out (its hollow underside shows and z-fights frame to frame: Gwanghwamun 63864 plaque tiles).
+    // faces draw it inside out (its hollow underside shows and z-fights frame to frame: part 63864 plaque tiles on a landmark model).
     // Listed, not failed; a symmetric part takes the proper rotation with the same box instead.
     const det = r[0] * (r[4] * r[8] - r[5] * r[7]) - r[1] * (r[3] * r[8] - r[5] * r[6]) + r[2] * (r[3] * r[7] - r[4] * r[6]);
     if (det < 0) mirrored.push({ uid: p.uid, part: p.part.id, det: Math.round(det * 1000) / 1000 });
@@ -1284,7 +1284,7 @@ export function createBuild(model, { ground = model.groundY } = {}) {
   }
 
   /**
-   * STABILITY (EV-40, owner 2026-10-28: "다리가 한쪽에만 있는데 불안정하게 허공에 꽂히는 경우"): does the landing rest with
+   * STABILITY (EV-40, 2026-10-28: a leg attached on one side only, hanging unstably in the air): does the landing rest with
    * its centre of mass over what holds it against gravity? Holding contacts = seated studs with a near-vertical axis
    * between the members and placed non-member parts below them (and, for a part arriving from below, the part it hangs
    * under), each standing for its stud cell (±10 LDU); the table holds a member's whole footprint. The centre of mass

@@ -4,7 +4,7 @@
 #   views: comma list of name:azimuth:elevation[:fov] (azimuth 0 = facing the figure, +90 = from the figure's left (+x)),
 #          or name:az:el:O:cx:cy:width:height for an orthographic view framed in LDU (to overlay a photo at the same scale)
 # Bronze-gold material, low warm key light from the upper left + sky fill, so relief reads like statue photos; change the
-# material and lights for another subject. Writes <outdir>/<name>.png per view. Origin: ww-w-kids Sejong head (EV-37).
+# material and lights for another subject. Writes <outdir>/<name>.png per view. Origin: a LEGO statue head project (EV-37).
 import bpy, sys, math, os
 from mathutils import Vector
 

@@ -1,10 +1,10 @@
-// Shot framing check (EV-43, owner 2026-10-28 on a Gwanghwamun test clip that cut off the statues' heads: "오히려 얼굴과
-// 상체가 더 중요한데! … 전체가 보여야지!"). A subject that must be seen whole (a statue, a hero figure, the model in a
+// Shot framing check (EV-43, 2026-10-28, a test clip that cut off the statues' heads: faces and upper bodies matter
+// most, the whole figure must show). A subject that must be seen whole (a statue, a hero figure, the model in a
 // finishing shot) is framed whole in every shot that shows it: every point of it (the 8 corners of its box, plus any
 // named points such as the head and the hands) projects inside the frame, at least `margin` of the frame from each edge.
 // Cameras use the order gate's format: {eye, target, up?=[0,-1,0], fov (vertical deg)=40, aspect=16/9}; LDraw frame, -Y up.
-// Centring (recurrence 2026-10-31, Gwanghwamun Short B: "쇼츠에 중앙이 제일 중요한거야"; Sejong came out right of
-// centre): with `center` set, a featured subject's projected box centre must sit within that share of the frame width of
+// Centring (recurrence 2026-10-31, a Short whose featured statue came out right of centre: the centre matters most in a
+// Short): with `center` set, a featured subject's projected box centre must sit within that share of the frame width of
 // the frame centre (0.05 = ±5 %, ±54 px on a 1080-wide Short). x is screen RIGHT (a mirrored right axis once made a
 // photo-angle check pick the wrong side twice; tests pin it).
 // Pure functions; no library or renderer needed.

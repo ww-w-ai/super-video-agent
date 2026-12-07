@@ -1170,8 +1170,8 @@
   // decide where a caption breaks, instead of a running char count that
   // breaks wherever it happens to cross maxChars — that leaves a lone
   // trailing word whenever the break lands one word short of the limit
-  // (references/craft.md; the owner's report: "다음 토큰은 뭘까? ...
-  // 답을 만들어" / "가!").
+  // (references/craft.md; a reported Korean caption left a one-syllable
+  // last word alone on its line).
   //   1. split at phrase-ending punctuation (CAPTION_PHRASE_END) or a
   //      forced break (opts.breaks — captionBreaksFromText, a plan line's
   //      own "|" marker) — a phrase runs through the word that carries the

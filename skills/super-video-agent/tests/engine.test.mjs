@@ -449,7 +449,7 @@ function fakeWords(text) {
   return text.split(/\s+/).filter(Boolean).map((w, i) => ({ w, start: i, end: i + 1 }));
 }
 
-test("captionChunks: ko — the owner's report line does not leave '가!' alone", () => {
+test("captionChunks: ko — a reported line does not leave '가!' alone", () => {
   const words = fakeWords("다음 토큰은 뭘까? 하나씩 척척 맞혀서 답을 만들어 가!");
   const chunks = Reel.captionChunks(words, 11);
   const asText = chunks.map((c) => c.map((i) => words[i].w).join(" "));

@@ -1,9 +1,9 @@
 # Photo to 3D — a shape matched to reference photos, then bricks (or any 3D film)
 
 Read this for a curved or organic subject that has to look like a real one: a statue, a person, an
-animal, a vehicle body. The route was proven on a LEGO statue head (ww-w-kids, King Sejong,
-2026-10-27; EV-37 in `docs/evolution/ledger.md`). The owner called it a core capability: "사진을 3d
-만드는 노하우 가지고 있으면 이제 할 수 있는게 많아짐!!! 레고에도 도움되고 다른 쪽으로도". The mesh
+animal, a vehicle body. The route was proven on a LEGO statue head (a LEGO build-along project,
+2026-10-27; EV-37 in `docs/evolution/ledger.md`). It is a core capability: knowing how to turn photos into
+3D opens many uses, for LEGO and beyond. The mesh
 stage is useful on its own for any 3D film (a Blender or three.js scene); the brick stage is for
 LDraw models (`references/assembly.md`).
 
@@ -68,7 +68,7 @@ Render the mesh with Blender headless (`scripts/probe-blender.mjs` finds a usabl
 - `scripts/mesh-overlay.mjs overlay <photo> <ortho render> <out.png>` puts photo, render and a 50 %
   blend side by side with guide lines; `still.mjs --sheet` tiles the views next to the photos.
 - Change the primitives, re-run, compare again. One script that runs model → views → overlay →
-  sheet per round keeps the loop fast. The Sejong head took six rounds.
+  sheet per round keeps the loop fast. The statue head took six rounds.
 - Judge it by eye against the photos: silhouette from the front and the side, the eye line, the
   nose and brow depth, the jaw and beard, the hat. A model that reads in the overlay is ready.
 
@@ -82,8 +82,8 @@ a bust (collar, shoulders) in the field too, or the bust reads as a pawn.
 
 ## Bricks from the shape
 
-The ww-w-kids brickifier (`youtube/ww-w-kids/models/gwanghwamun/sejong3d/mesh2bricks.mjs`, a
-project tool built on that project's sculpt toolkit, not bundled) shows the steps; rebuild them in a
+The original project's brickifier (a `mesh2bricks.mjs` project tool built on that
+project's sculpt toolkit, not bundled) shows the steps; rebuild them in a
 film's own tool when needed:
 
 1. Voxels of one stud by one plate, symmetric about x = 0; a cell is solid when at least half of its

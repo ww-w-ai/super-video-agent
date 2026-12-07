@@ -1,4 +1,5 @@
-// Long-part pass (EV-78, references/assembly.md "Long parts first"): finds runs of plain bricks, plates or tiles of the
+// Thick-first pass (EV-80): three stacked plates on one footprint -> one real brick. Then the long-part pass (EV-78,
+// references/assembly.md "Arches, overhangs and strength"): finds runs of plain bricks, plates or tiles of the
 // same kind, width, colour and course lying end to end on one line, and the fewest longer real parts (from the parts
 // library) that cover each run, without lining new seams up with seams in the course above or below. Read-only unless
 // the caller writes the merged placements. The order gate and the strength check run again on any merged model.
@@ -128,6 +129,57 @@ export function longParts({ libraryDir, placements, keep = null, only = null, ma
   const runs = [];
   const merged = [];
   const removed = new Set();
+  /** A part placed with its long side on `axis`, its footprint centred on (wx, wz), its top at `top`. */
+  const placeAt = (id, axis, wx, wz, top) => {
+    const b = partInfo(id).bounds;
+    const localLongX = b[3] - b[0] >= b[5] - b[2];
+    const turn = (axis === "x") !== localLongX; // turn 90 degrees about Y when the part's long side is on the other axis
+    const R = turn ? [0, 0, 1, 0, 1, 0, -1, 0, 0] : [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    const lc = [(b[0] + b[3]) / 2, (b[2] + b[5]) / 2];
+    const rc = [R[0] * lc[0] + R[2] * lc[1], R[6] * lc[0] + R[8] * lc[1]];
+    const m = [R[0], R[1], R[2], round6(wx - rc[0]), R[3], R[4], R[5], top, R[6], R[7], R[8], round6(wz - rc[1])];
+    return { part: id, m, box: transformBounds(m, b) };
+  };
+  // Thick first (EV-80): three plates stacked on one footprint (same size, colour, orientation) are one brick's height;
+  // a real brick of that size replaces them. A taller stack gives one brick per three plates, from the top down.
+  const stacks = [];
+  {
+    const cols = new Map();
+    for (const p of pieces) {
+      if (!p.alive || p.kept || p.kind !== "plate") continue;
+      const orient = Math.abs(p.ex - p.ez) < 0.05 ? "sq" : p.ex > p.ez ? "x" : "z";
+      const cx = (p.box[0] + p.box[3]) / 2, cz = (p.box[2] + p.box[5]) / 2;
+      const k = `${p.w}|${p.l}|${p.color}|${orient}|${Math.round(cx * 100)}|${Math.round(cz * 100)}`;
+      if (!cols.has(k)) cols.set(k, []);
+      cols.get(k).push(p);
+    }
+    for (const col of cols.values()) {
+      if (col.length < 3) continue;
+      const brick = (lengths.get(`brick|${col[0].w}`) || []).find((c) => c.l === col[0].l);
+      if (!brick) continue;
+      col.sort((a, b) => a.top - b.top); // LDraw -Y is up: the highest plate first
+      for (let i = 0; i + 2 < col.length; ) {
+        const [a, b, c] = [col[i], col[i + 1], col[i + 2]];
+        if (!(near(b.top, a.bottom) && near(c.top, b.bottom))) {
+          i++;
+          continue;
+        }
+        const axis = a.ex >= a.ez ? "x" : "z";
+        const nw = placeAt(brick.id, axis, (a.box[0] + a.box[3]) / 2, (a.box[2] + a.box[5]) / 2, a.top);
+        for (const p of [a, b, c]) {
+          p.alive = false;
+          removed.add(p.idx);
+        }
+        const entry = { at: Math.min(a.idx, b.idx, c.idx), from: [a.idx, b.idx, c.idx], parts: [{ part: nw.part, m: nw.m }], kind: "stack" };
+        merged.push(entry);
+        stacks.push({ part: brick.id, color: a.color, top: a.top, centre: [round6((a.box[0] + a.box[3]) / 2), round6((a.box[2] + a.box[5]) / 2)], plates: [a, b, c].map((p) => placements[p.idx].part), entry });
+        const np = { idx: -1, stack: entry, kind: "brick", w: a.w, l: a.l, color: a.color, top: a.top, bottom: a.top + BODY.brick, box: nw.box, ex: a.ex, ez: a.ez, kept: false, alive: true };
+        pieces.push(np);
+        index(np);
+        i += 3;
+      }
+    }
+  }
   for (const axis of ["x", "z"]) {
     const ai = axis === "x" ? 0 : 2, ci = axis === "x" ? 2 : 0;
     const groups = new Map();
@@ -187,36 +239,43 @@ export function longParts({ libraryDir, placements, keep = null, only = null, ma
     if (!end || end.n >= run.length || end.h > oldHits) return;
     const segs = [];
     for (let s = S; s > 0; s = best[s].prev) segs.unshift({ from: best[s].prev, c: best[s].c });
+    const cross = (p0.box[ci] + p0.box[ci + 3]) / 2;
     const news = segs.map(({ from, c }) => {
-      const k = partInfo(c.id);
-      const b = k.bounds;
-      const localLongX = b[3] - b[0] >= b[5] - b[2];
-      const turn = (axis === "x") !== localLongX; // turn 90 degrees about Y when the part's long side is on the other axis
-      const R = turn ? [0, 0, 1, 0, 1, 0, -1, 0, 0] : [1, 0, 0, 0, 1, 0, 0, 0, 1];
-      const lc = [(b[0] + b[3]) / 2, (b[2] + b[5]) / 2];
-      const rc = [R[0] * lc[0] + R[2] * lc[1], R[6] * lc[0] + R[8] * lc[1]];
-      const along = a0 + 20 * (from + c.l / 2), cross = (p0.box[ci] + p0.box[ci + 3]) / 2;
-      const wx = axis === "x" ? along : cross, wz = axis === "x" ? cross : along;
-      const m = [R[0], R[1], R[2], round6(wx - rc[0]), R[3], R[4], R[5], p0.top, R[6], R[7], R[8], round6(wz - rc[1])];
-      return { part: c.id, m, box: transformBounds(m, b), l: c.l };
+      const along = a0 + 20 * (from + c.l / 2);
+      return { ...placeAt(c.id, axis, axis === "x" ? along : cross, axis === "x" ? cross : along, p0.top), l: c.l };
     });
     for (const p of run) {
       p.alive = false;
-      removed.add(p.idx);
+      if (p.stack) p.stack.dropped = true; // a brick made from a plate stack: its plates go into this run instead
+      else removed.add(p.idx);
     }
     for (const nw of news) {
       const np = { idx: -1, kind: p0.kind, w: p0.w, l: nw.l, color: p0.color, top: p0.top, bottom: p0.bottom, box: nw.box, kept: true, alive: true };
       index(np);
     }
-    merged.push({ at: run[0].idx, from: run.map((p) => p.idx), parts: news.map(({ part, m }) => ({ part, m })) });
-    runs.push({ axis, kind: p0.kind, w: p0.w, color: p0.color, top: p0.top, studs: S, before: run.map((p) => placements[p.idx].part), after: news.map((n) => n.part), seamsLinedUp: { before: oldHits, after: end.h } });
+    const from = run.flatMap((p) => (p.stack ? p.stack.from : [p.idx]));
+    merged.push({ at: Math.min(...from), from, parts: news.map(({ part, m }) => ({ part, m })), kind: "run" });
+    runs.push({ axis, kind: p0.kind, w: p0.w, color: p0.color, top: p0.top, studs: S, before: run.map((p) => (p.stack ? `${p.stack.parts[0].part} (from 3 plates)` : placements[p.idx].part)), after: news.map((n) => n.part), seamsLinedUp: { before: oldHits, after: end.h } });
   }
 
+  const live = merged.filter((g) => !g.dropped);
   const byNew = {};
-  for (const r of runs) for (const id of r.after) byNew[`${id} colour ${r.color}`] = (byNew[`${id} colour ${r.color}`] || 0) + 1;
+  for (const g of live) for (const p of g.parts) byNew[`${p.part} colour ${placements[g.at].color}`] = (byNew[`${p.part} colour ${placements[g.at].color}`] || 0) + 1;
   const replaced = removed.size;
-  const added = runs.reduce((s, r) => s + r.after.length, 0);
-  return { candidates: pieces.length, runs, before: placements.length, after: placements.length - replaced + added, replaced, added, byNew, merged };
+  const added = live.reduce((s, g) => s + g.parts.length, 0);
+  const stackRows = stacks.map(({ entry, ...s }) => ({ ...s, thenInRun: !!entry.dropped }));
+  return {
+    candidates: pieces.filter((p) => p.idx >= 0).length,
+    stacks: stackRows,
+    platesToBricks: stacks.length * 3,
+    runs,
+    before: placements.length,
+    after: placements.length - replaced + added,
+    replaced,
+    added,
+    byNew,
+    merged: live,
+  };
 }
 
 const round6 = (v) => Math.round(v * 1e6) / 1e6;

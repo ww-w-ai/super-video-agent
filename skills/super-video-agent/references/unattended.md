@@ -69,6 +69,12 @@ Shape both to the film.
 - **Wait for the GPU.** The render slot also waits while any other work, another session's included,
   keeps the machine's GPU busy. Do not start a GPU job (a render, a speech-to-text run) around it by hand.
 
+Worker hygiene: a worker never deletes the user's files; it lists deletion candidates. Only when the user
+orders a cleanup does it delete, and then only superseded `.prev` backups, old tests and scratch, never
+previous-version outputs, iteration stills, decision-evidence comparisons or kept finals; it reports the
+deleted paths and the freed size. Once a new look is chosen, remove the superseded tool options so they
+cannot be picked by mistake.
+
 ## The bundled runner
 
 `scripts/runner/` holds the parts. Read a script's `--help` before use.

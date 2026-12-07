@@ -11,7 +11,10 @@ import { isMain } from "./lib/is-main.mjs";
 const HELP = `usage: ldraw-long-parts.mjs <items.json|model.ldr|model.mpd> --lib <parts-folder> [--keep <regex>] [--only <id,id,...>]
                            [--max-length <studs>] [--json <report.json>] [--out <merged.json>]
 
-Finds runs of plain parts ("Brick 1 x 2", "Plate 2 x 4", "Tile 1 x 6"; titles with "with", slopes, curves, arches,
+Priority: long, large and thick first. Step 1, thick first: three plain plates stacked on one footprint (same size,
+colour and orientation, touching) become one real brick of that size (a taller stack: one brick per three plates, from
+the top down). Plates stay where a curve, a height step, a bond, a colour stripe or a surface finish needs them: give
+those --keep. Step 2, long first: finds runs of plain parts ("Brick 1 x 2", "Plate 2 x 4", "Tile 1 x 6"; titles with "with", slopes, curves, arches,
 round and modified parts never take part) of the same kind, width, colour and course, upright, on the stud grid, lying
 end to end on one line, and covers each run with the fewest longer plain parts the library has. New seams never line up
 with more seams of the course above or below than the run had (stacked vertical joints weaken a wall): among the
@@ -42,9 +45,10 @@ export function main(argv) {
     });
     const top = Object.entries(r.byNew).sort((a, b) => b[1] - a[1]).slice(0, 15);
     const lines = [
-      `long parts ${path.basename(positional[0])}: ${r.runs.length} run(s) to merge; ${r.replaced} pieces -> ${r.added} longer pieces; parts ${r.before} -> ${r.after} (${r.before - r.after} fewer); ${r.candidates} plain pieces looked at`,
+      `thick first ${path.basename(positional[0])}: ${r.stacks.length} stack(s) of 3 plates -> 1 brick (${r.platesToBricks} plates; ${r.stacks.filter((s) => s.thenInRun).length} of those bricks then join a longer run)`,
+      `long parts ${path.basename(positional[0])}: ${r.runs.length} run(s) to merge; ${r.replaced} pieces -> ${r.added} thicker or longer pieces in all; parts ${r.before} -> ${r.after} (${r.before - r.after} fewer); ${r.candidates} plain pieces looked at`,
       ...top.map(([k, n]) => `- new ${k}: ${n}`),
-      r.runs.length ? "Rerun the order gate and the strength check on the merged model before using it." : "Nothing to merge.",
+      r.runs.length || r.stacks.length ? "Rerun the order gate and the strength check on the merged model before using it." : "Nothing to merge.",
     ];
     process.stdout.write(lines.join("\n") + "\n");
     if (typeof flags.json === "string") fs.writeFileSync(abs(flags.json), JSON.stringify({ ...r, merged: undefined }, null, 1));

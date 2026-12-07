@@ -2,7 +2,7 @@
 // Compare a render with a reference photo, for shaping a 3D model against photos (references/photo-to-3d.md).
 //   overlay:    ref | render | 50 % blend side by side, all at the reference's size, with guide lines at 1/4, 1/2, 3/4 height
 //   centreline: a dashed vertical line on a front render, to judge left-right symmetry by eye
-// Origin: ww-w-kids Sejong statue head (2026-10-27), EV-37. Reports only; writes one PNG.
+// Origin: a LEGO statue head project (2026-10-27), EV-37. Reports only; writes one PNG.
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs, printHelpAndExit, fail, abs } from "./lib/cli.mjs";

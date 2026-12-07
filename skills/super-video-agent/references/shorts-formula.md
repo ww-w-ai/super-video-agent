@@ -17,6 +17,16 @@ the hard lines in SKILL.md still win.
   say "하트" rather than "좋아요". A brand mark only small, or at the end.
 - **One accent.** In the hook title, one phrase in a single strong color; the rest plain.
 
+## Impact is content: the emotion curve (all Shorts, LEGO included)
+
+A Short's impact comes from its content, not from technical polish: it works by changing the viewer's feelings.
+Before a Short is built, write a table of the viewer's feeling beat by beat (about every 5 s: curiosity, amusement,
+tension, surprise, relief, pride), each row naming the shot or line that causes it. One idea per Short; one
+surprising, funny or appealing thing as the hook in the first seconds; a visible payoff. The director and the
+reviewer judge the cut against this table. Frame measurements (subject height share in the first 3 s, no long blank
+close-up, subject not cut by the frame) stay as hygiene, not as the impact test. A Short that measures fine but lands
+flat is reworked the same way: write the table first, then rework the hook.
+
 ## The banded frame (1080×1920)
 
 A black band on top, the picture in the middle, a band at the bottom. The hook title stays in

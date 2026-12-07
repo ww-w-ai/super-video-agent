@@ -6,7 +6,7 @@
 #   save_outputs(f, name, bounds, h, outdir)  -> <name>.obj (surface-nets mesh), <name>.sdf.bin + <name>.sdf.json (the grid a
 #   brickifier reads). Negative = inside. Mirror symmetry: build paired features with mx(x) = |x| so left == right exactly.
 # Use from a figure script:  sys.path.insert(0, "<skill>/scripts/mesh"); from sdf import *
-# Runs in plain Python 3 + numpy (or Blender's bundled Python). Origin: ww-w-kids Sejong statue head (2026-10-27), EV-37.
+# Runs in plain Python 3 + numpy (or Blender's bundled Python). Origin: a LEGO statue head project (2026-10-27), EV-37.
 import json, os, sys
 import numpy as np
 

@@ -1,9 +1,9 @@
 // Minifig hand-hold check: an item "in" a minifig hand must be gripped on a 3.18 mm bar
 // (references/assembly.md "Minifig hands hold bars only"; CLI: scripts/ldraw-handhold.mjs).
 // Reads the LDraw library directly, no bake: well under a second on a 6,000-part model.
-// Same core as ww-w-kids tools/handhold.mjs (the project's build audit), where the lesson was found (ledger EV-26).
+// Same core as a LEGO build-along project's hand-hold audit tool, where the lesson was found (ledger EV-26).
 //
-// Facts encoded (owner 2026-10-23, Niagara: a fishing rod and then a camera were put "in" hands without a grippable bar):
+// Facts encoded (2026-10-23, a waterfall build: a fishing rod and then a camera were put "in" hands without a grippable bar):
 // - A minifig hand (LDraw 3820, formerly 983, and every hand inside a composite arm/torso, found by walking the part's
 //   sub-files) is a C-clip. Its grip, from 3820.dat's own geometry and !HELP: centre (0, -0.8229, -9.8948), axis
 //   (0, -10.64966, -2.75422) (the hand's 14.5 deg tilt), length 11 LDU, inner radius 4 LDU (= 8 LDU = 3.18 mm bar).
@@ -244,7 +244,7 @@ export function handhold(modelFile, { lib, moving } = {}) {
       for (const [a, b] of cover) { const s = Math.max(a, end); if (b > s) covered += b - s; end = Math.max(end, b); }
       const where = `${q.part} (colour ${q.color}, step ${q.step}${q.line ? `, line ${q.line}` : ""}) at ${fmt(q.T.t)} in hand ${hp.part} (step ${hp.step}) grip ${fmt(gc)}`;
       const rec = { item: q.part, itemStep: q.step, itemIdx: j, hand: hp.part, handStep: hp.step, handIdx: h.idx, grip: gc };
-      // ORIENTATION (EV-44, Gwanghwamun: a tourist's camera held upside down passed the grip test): the item's own up
+      // ORIENTATION (EV-44, a landmark model: a tourist's camera held upside down passed the grip test): the item's own up
       // (its part frame's -Y) pointing down is listed for a look at a close-up sheet; a prop may also be held reversed
       // on purpose (a sword pointing down), so this is a CHECK line, not a FAIL
       const upY = -q.T.m[4] / (Math.hypot(q.T.m[1], q.T.m[4], q.T.m[7]) || 1);

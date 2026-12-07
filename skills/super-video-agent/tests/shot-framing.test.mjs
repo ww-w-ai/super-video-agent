@@ -33,7 +33,7 @@ test("centre (EV-43 recurrence): a featured subject off the frame centre by more
   assert.ok(off.offset > 0.05, String(off.offset));
   assert.equal(off.ok, false);
   assert.equal(framingOf(boxCorners(STATUE), vertical(-25)).ok, true, "without center only the crop is judged");
-  const r = checkFraming([{ t: 7, camera: vertical(-25), subjects: [{ name: "sejong", box: STATUE }] }, { t: 8, camera: vertical(-25), subjects: [{ name: "street", box: STATUE, center: null }] }], { center: 0.05 });
+  const r = checkFraming([{ t: 7, camera: vertical(-25), subjects: [{ name: "king", box: STATUE }] }, { t: 8, camera: vertical(-25), subjects: [{ name: "street", box: STATUE, center: null }] }], { center: 0.05 });
   assert.deepEqual(r.fails.map((f) => [f.t, f.offCentre]), [[7, true]], "a subject's own center: null switches it off");
 });
 
@@ -69,8 +69,8 @@ test("CLI: exit 1 with the crop listed, 0 when framed", () => {
   assert.match(bad.stdout, /CROP t 3 yi/);
   fs.writeFileSync(f, JSON.stringify([{ t: 1, camera: cam(400), subjects: [{ name: "yi", box: STATUE }] }]));
   assert.equal(spawnSync(process.execPath, [CLI, f], { encoding: "utf8" }).status, 0);
-  fs.writeFileSync(f, JSON.stringify([{ t: 9, camera: { eye: [-25, -60, -500], target: [-25, -60, 0], fov: 50, aspect: 9 / 16 }, subjects: [{ name: "sejong", box: STATUE }] }]));
+  fs.writeFileSync(f, JSON.stringify([{ t: 9, camera: { eye: [-25, -60, -500], target: [-25, -60, 0], fov: 50, aspect: 9 / 16 }, subjects: [{ name: "king", box: STATUE }] }]));
   const off = spawnSync(process.execPath, [CLI, f, "--center", "0.05"], { encoding: "utf8" });
   assert.equal(off.status, 1, off.stdout + off.stderr);
-  assert.match(off.stdout, /OFF-CENTRE t 9 sejong: .*right of centre/);
+  assert.match(off.stdout, /OFF-CENTRE t 9 king: .*right of centre/);
 });

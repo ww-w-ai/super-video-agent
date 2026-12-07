@@ -25,6 +25,13 @@ function makeLib() {
   put("parts/b1x2tube.dat", boxDat("Brick  1 x  2 with Bottom Tube", [-20, 20, 0, 24, -10, 10]));
   return root;
 }
+/** The same library plus plates (top y=0, body 8): 1 x 2 has a matching brick, 2 x 2 has none. */
+function makePlateLib() {
+  const root = makeLib();
+  fs.writeFileSync(path.join(root, "parts", "p1x2.dat"), boxDat("Plate  1 x  2", [-20, 20, 0, 8, -10, 10]));
+  fs.writeFileSync(path.join(root, "parts", "p2x2.dat"), boxDat("Plate  2 x  2", [-20, 20, 0, 8, -20, 20]));
+  return root;
+}
 const row = (part, xs, y, col = 4, extra = {}) => xs.map((x) => ({ part, m: I(x, y, 0), color: col, src: { part, col, m: I(x, y, 0), ...extra } }));
 
 test("titles: only plain bricks, plates and tiles take part", () => {
@@ -116,11 +123,66 @@ test("CLI: report only by default; --out writes the merged items", () => {
   fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify(items));
   const r1 = spawnSync(process.execPath, [CLI, path.join(dir, "items.json"), "--lib", lib], { encoding: "utf8" });
   assert.equal(r1.status, 0, r1.stderr);
-  assert.match(r1.stdout, /4 pieces -> 2 longer pieces; parts 4 -> 2/);
+  assert.match(r1.stdout, /4 pieces -> 2 thicker or longer pieces in all; parts 4 -> 2/);
+  assert.match(r1.stdout, /^thick first items\.json: 0 stack/m);
   assert.deepEqual(fs.readdirSync(dir), ["items.json"]);
   const r2 = spawnSync(process.execPath, [CLI, path.join(dir, "items.json"), "--lib", lib, "--out", path.join(dir, "merged.json")], { encoding: "utf8" });
   assert.equal(r2.status, 0, r2.stderr);
   const out = JSON.parse(fs.readFileSync(path.join(dir, "merged.json"), "utf8"));
   assert.equal(out.length, 2);
   assert.ok(out.every((it) => it.g === "wall" && it.col === 4));
+});
+
+// EV-80: thick first. Three plates on one footprint are one brick's height (8 + 8 + 8 = 24 LDU).
+const plates = (x, tops, col = 4, part = "p1x2", m = I) => tops.map((y) => ({ part, m: m(x, y, 0), color: col, src: { part, col, m: m(x, y, 0) } }));
+
+test("thick first: three stacked 1 x 2 plates become one 1 x 2 brick at the top plate's height", () => {
+  const lib = makePlateLib();
+  const placements = [...plates(0, [-8, -16, -24]), ...plates(100, [-8], 1)];
+  const r = longParts({ libraryDir: lib, placements });
+  assert.equal(r.stacks.length, 1);
+  assert.equal(r.platesToBricks, 3);
+  assert.equal(r.after, 2);
+  const items = mergedItems(placements, r.merged);
+  assert.equal(items.length, 2);
+  const brick = items.find((it) => it.part === "b1x2");
+  assert.ok(brick, JSON.stringify(items));
+  assert.deepEqual([brick.m[3], brick.m[7], brick.m[11]], [0, -24, 0]);
+  assert.equal(brick.col, 4);
+  // a six-plate stack gives two bricks
+  assert.equal(longParts({ libraryDir: lib, placements: plates(0, [0, -8, -16, -24, -32, -40]) }).stacks.length, 2);
+});
+
+test("thick first leaves plates that are not a full stack, mixed, turned, kept or without a real brick", () => {
+  const lib = makePlateLib();
+  assert.equal(longParts({ libraryDir: lib, placements: plates(0, [-8, -16]) }).stacks.length, 0);
+  assert.equal(longParts({ libraryDir: lib, placements: plates(0, [-8, -24, -32]) }).stacks.length, 0, "a gap between plates");
+  assert.equal(longParts({ libraryDir: lib, placements: [...plates(0, [-8, -16]), ...plates(0, [-24], 1)] }).stacks.length, 0, "a colour stripe");
+  assert.equal(longParts({ libraryDir: lib, placements: [...plates(0, [-8, -16]), ...plates(0, [-24], 4, "p1x2", RZ)] }).stacks.length, 0, "turned plate");
+  const kept = plates(0, [-8, -16, -24]).map((p) => ({ ...p, src: { ...p.src, g: "roof-finish" } }));
+  assert.equal(longParts({ libraryDir: lib, placements: kept, keep: /finish/ }).stacks.length, 0);
+  assert.equal(longParts({ libraryDir: lib, placements: plates(0, [-8, -16, -24], 4, "p2x2") }).stacks.length, 0, "no 2 x 2 brick in this library");
+  assert.equal(longParts({ libraryDir: lib, placements: plates(0, [-8, -16, -24]), only: new Set(["b1x4"]) }).stacks.length, 0, "--only without the brick");
+});
+
+test("a brick made from a plate stack joins a longer run: 3 plates + 1 brick -> one 1 x 4", () => {
+  const lib = makePlateLib();
+  const placements = [...plates(20, [-8, -16, -24]), ...row("b1x2", [60], -24)];
+  const r = longParts({ libraryDir: lib, placements });
+  assert.equal(r.stacks.length, 1);
+  assert.equal(r.stacks[0].thenInRun, true);
+  assert.deepEqual(r.runs[0].after, ["b1x4"]);
+  assert.equal(r.after, 1);
+  const items = mergedItems(placements, r.merged);
+  assert.deepEqual(items.map((it) => it.part), ["b1x4"]);
+});
+
+test("CLI --out writes the brick for a plate stack", () => {
+  const lib = makePlateLib();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sva-long-stack-"));
+  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify([-8, -16, -24].map((y) => ({ part: "p1x2", col: 4, m: I(0, y, 0) }))));
+  const r = spawnSync(process.execPath, [CLI, path.join(dir, "items.json"), "--lib", lib, "--out", path.join(dir, "merged.json")], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /1 stack\(s\) of 3 plates -> 1 brick \(3 plates/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "merged.json"), "utf8")).map((it) => it.part), ["b1x2"]);
 });

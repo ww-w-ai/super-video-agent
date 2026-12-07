@@ -444,17 +444,21 @@ export async function probeEncodeSource(file) {
  * (the hardware bitrate); `encoder` defaults to SVA_VENC's choice.
  * Returns {proc, done} where done resolves when the process exits 0.
  */
-export function spawnImagePipeEncoder({ fps, outPath, crf = 18, preset = "medium", scaleFilter, width, height, encoder, rgbaSize = null }) {
+export function spawnImagePipeEncoder({ fps, outPath, crf = 18, preset = "medium", scaleFilter, width, height, encoder, rgbaSize = null, sceneCut = false }) {
   const gop = keyframeInterval(fps);
   const input = rgbaSize
     ? ["-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${rgbaSize.width}x${rgbaSize.height}`]
     : ["-f", "image2pipe"];
   const args = ["-hide_banner", "-loglevel", "error", "-y", ...input, "-framerate", String(fps), "-i", "-"];
   if (scaleFilter) args.push("-vf", scaleFilter);
+  const venc = videoEncodeArgs({ crf, preset, width, height, encoder });
   args.push(
-    ...videoEncodeArgs({ crf, preset, width, height, encoder }),
+    ...venc,
     "-g",
     String(gop),
+    // libx264 only: no scene-cut keyframes. An I-frame inside a held mat or road steps its luma by one codec
+    // step (for example 213 -> 214) and fails the flicker gate; keyframes stay on the 1 s grid.
+    ...(!sceneCut && venc[1] === SW_ENCODER ? ["-sc_threshold", "0"] : []),
     outPath
   );
   const proc = spawn("ffmpeg", args, { stdio: ["pipe", "pipe", "pipe"] });

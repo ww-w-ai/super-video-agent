@@ -2,7 +2,7 @@
 // that a real build holds. Step 1 (here): every seated stud and non-stud joint with its geometry, every part's weight and
 // centre of mass. Step 2 (scripts/ldraw-strength.py): a lower-bound linear programme (scipy HiGHS) that looks for a load
 // distribution keeping every stud's pull-out tension under the clutch value T. Ported from a mega-build project tool
-// (Gwanghwamun model-v2 tools/strength, 2026-11-28/29) with the film paths taken out.
+// (a landmark project's strength tool, 2026-11-28/29) with the film paths taken out.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";

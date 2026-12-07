@@ -91,6 +91,16 @@ I–IV–V–I, a triplet 1-5-3-5 arpeggio, no pads, no drones, no reverb tails.
 (`duck`) so every word stays clear; it rises only in gaps longer than about a second.
 Skip it for serious or news-like films — silence under a voice is a style, not a gap.
 
+### A kids build film: new tune per film, same style
+
+Style: nylon-guitar arpeggio, vibraphone off-beats, warm pad, flute melody, acoustic bass,
+soft kick/shaker, about 100 bpm; mix -4 LU under the effects, -34 LUFS bed. Compose a new tune for each
+film and run this pre-listen gate per bar before anyone listens: melody 100% in the scale; no
+semitone clash with the chord on strong beats; no stem clashes; a phrase-contour table (no downward drift);
+pitch jumps at seams; similarity to existing songs, reported as a number (target under 30%; 39% for a
+singable melody in this style was accepted after listening). The reviewer hears the primary-language final before the
+other language tracks are remade. If the gate fails in 3 rounds, fall back to the corrected existing tune.
+
 ### Lead sound
 
 A film with `meta.lead` (seconds before the first story line; `true` = 3 s) must carry sound in
@@ -300,7 +310,7 @@ that worked, not a fixed recipe.
   shutter is timed from the page's own motion formula (the mid-downstroke, each footfall, the click
   pose), only while the thing is on screen and large enough to see. Verify onsets on the final file.
 - **No synthesized noise beds.** Filtered-noise "water", "wind" or "crowd" under the whole film
-  reads as 8-bit noise ("8bit 음 같은걸로 만들다 보니 노이즈처럼 들려"). Default: no ambience. A real
+  reads as 8-bit noise (it sounds like 8-bit noise). Default: no ambience. A real
   field recording (CC0 or public domain, source and licence in `FILM.md`) at a low level is the only
   alternative, and only when it clearly sounds real.
 - **Music: composed or CC0 only.** Nothing Content-ID-prone. A way that worked: compose the piece

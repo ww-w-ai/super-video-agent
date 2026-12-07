@@ -18,8 +18,17 @@
 
 A failing gate prints a DIAGNOSIS line naming the time or element. Fix the cause, not the threshold.
 A defect you already know about (a non-zero count, a known mismatch) is a FAIL in the report, fixed
-or flagged as a failure; never pass it on as an information figure (owner 2026-10-26: "알고 있으면서
-그러면 안되지"; EV-38).
+or flagged as a failure; never pass it on as an information figure (2026-10-26: a known defect
+must not be passed on; EV-38).
+
+**A gate result counts only if it was re-run fresh** on the current files, after the last change to them. A
+cached or stale PASS is not a pass: a stale "PASS" once hid the real problems (hook timing, flip windows)
+until later. Report each gate with its run time and the file it read.
+
+**Finished-subject colour check (LEGO model stills and renders).** Before a finished still or render of a model
+is shown, its subject-region mean RGB is compared with the reference iteration render of the same model
+(tolerance stated in the report); a miss is fixed, not shown (one statue came out pale silver, another washed out
+under a shared exposure boost). No script yet: `SVA-CODE-FOLLOWUPS.md` item 7.
 
 **A check that looked at nothing has not passed.** `review.mjs` gives such a check the verdict
 `CHECKED NOTHING` (in `review.json` its `pass` is `null`, listed under `checkedNothing` with the

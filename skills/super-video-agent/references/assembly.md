@@ -33,7 +33,7 @@ ldraw-order-check.mjs <build.json | model.mpd> --lib <parts-folder> --cameras <c
   STABILITY and FIGURE (below) are listed as advisories; `--strict` makes them fail too, for a
   project that requires them.
   Exit 1 lists each violation with its landing index. Review until every count is 0 before rendering;
-  a known non-zero count is not "small enough" (owner: "0% 가 될 때까지 검토하고 맞춰").
+  a known non-zero count is not "small enough" (review until every count reaches 0).
 - SUPPORT: at its landing every part (or sub-assembly) joins a part already placed, or the table:
   a stud seated in an underside (found from the parts' stud primitives and the receiving part's own
   walls and tubes, not from boxes), axle/pin in a hole, clip/bar, wheel, minifig joint, or an
@@ -49,7 +49,7 @@ ldraw-order-check.mjs <build.json | model.mpd> --lib <parts-folder> --cameras <c
   no direction. A part with several joints (studs below and an axle sideways) passes when it matches
   any one it seats on, and its path must still be clear. `"from": "auto"` picks the first clear joint
   direction.
-  HINGES (EV-30; owner: "힌지로 적용해"): build angles with real hinges, never a free-turned part. Hinge
+  HINGES (EV-30; request: use real hinges): build angles with real hinges, never a free-turned part. Hinge
   plates, bricks and tiles (2429/2430 = 73983, 3937/3938, 6134, 3830/3831), finger and click hinges
   (2452, 4275/4276, 44301/44302, 30383, 60471) and turntables (3680/3679) join on their pin line: a pin
   circle (cylinder, ring, disc or cone primitive) of each half on one line, at any angle about it. A
@@ -72,7 +72,7 @@ ldraw-order-check.mjs <build.json | model.mpd> --lib <parts-folder> --cameras <c
   exception: a part flagged internal by design (`--internal <regex>`) that lands in a shot marked
   `"opening": true` (seen through an opening) is listed as excepted, still counted. `--structure-only`
   skips VISIBILITY for a planning run; its stamp opens no render or verify gate.
-  STABILITY (EV-40; owner 2026-10-28: "다리가 한쪽에만 있는데 불안정하게 허공에 꽂히는 경우"): a part that
+  STABILITY (EV-40, 2026-10-28: a leg attached on one side only, hanging unstably in the air): a part that
   joins by one stud at its far end passes SUPPORT and still looks like it hangs in the air. At its
   landing the part's centre of mass (its box, or a sub-assembly's boxes by volume) must lie over what
   holds it against gravity: the seated near-vertical studs under it (each standing for its stud cell,
@@ -80,10 +80,10 @@ ldraw-order-check.mjs <build.json | model.mpd> --lib <parts-folder> --cameras <c
   the holding width). A bridge lands only when both ends stand. A landing that would rest once the
   parts under it are placed is a fault (land it after them; listed, a FAIL with `--strict`); one that overhangs even in the finished model
   is a designed cantilever: listed (`cantilevers` in the report). List those in the film
-  report for the owner, or give each a support from below with the same look. Parts held only
+  report for the reviewer, or give each a support from below with the same look. Parts held only
   sideways (side studs, axles, hinges, clips) are judged by their joint, not here.
-  FIGURE (EV-41; owner 2026-10-28: "사람 몸보다 손이 먼저 생기는게 어딨니 ㅋ 사람은 그냥 하체가 한번에,
-  상체가 한번에, 얼굴이 한번에"): a minifig lands as three whole placements, bottom to top: hips + legs;
+  FIGURE (EV-41, 2026-10-28: hands must not appear before the body; legs, upper body and face each
+  arrive in one go): a minifig lands as three whole placements, bottom to top: hips + legs;
   torso + arms + hands, with what the hands hold; head + hair, hat or helmet. One click each. A landing
   holding an arm or hand without its torso, a leg without the hips, or hair without the head is listed
   (a FAIL with `--strict`)
@@ -155,13 +155,27 @@ How to fix a failing order:
 - A hinged limb (an arm on a friction hinge or a ball joint): the moving half seats on its base's
   pins from the side, never along a stud axis, so the moving half with everything built on it is one
   unit (a `--groups` range): built aside (its first part free), then seated in one landing, trying
-  arrivals from several sides until its path clears (EV-46, Gwanghwamun statues). A ball-joint
+  arrivals from several sides until its path clears (EV-46, landmark statues). A ball-joint
   landing has no stud axis: try arrivals around the ball, never only "from above" through the limb
   before it.
 - The skin of an angled limb (stud-joined parts turned off the grid) may slide along a neighbour face
   to face; arrive along its own stud axis leaned up to 10 degrees away from that neighbour (inside the
   DIRECTION tolerance). If such parts still cross, check PRECISION first: rounded matrices are the
   usual cause.
+
+### Follow-along models must work
+
+A model that viewers build along with has to work as built in real bricks: a vehicle whose wheels sit at the
+same height as its body will not roll, and a child following along must not be let down by a model that fails.
+Passing the order gate is not enough; the model gate also checks, as facts with a margin, not "within tolerance":
+
+- Rolling: tyres are the lowest contact with a clear margin; belt blocks, ripper and blade clear the ground.
+- Blade/arm clearance at the drive pose; centre of mass over the wheelbase.
+- Left/right symmetry of mirrored parts (windows, doors): each has its partner at the mirrored position
+  and orientation.
+- Then a reasoning pass before reporting: would it move if built in real bricks? A failure is reported
+  as a failure, never rounded to a pass. The tools for these checks are open items in
+  `SVA-CODE-FOLLOWUPS.md`; until they exist, do the check by hand from the model's coordinates.
 
 ### The order file
 
@@ -276,7 +290,7 @@ Further assembly techniques, each an example; a different or better way may be c
   draws (render in short scenes, see below).
 - **Pace of a long part-by-part build.** In a long film where parts land one after another (a
   speed-build, a thousands-of-parts model), a slow start that speeds up reads as dragging
-  (owner 2026-10-26: "천천히 꽂히니 오히려 답답함"). Use one constant placement rate from the first
+  (2026-10-26 review: slow landings feel stifling). Use one constant placement rate from the first
   part to the last, the fastest rate the film uses, with the same slide time and click cadence;
   sub-assemblies built on their own screen and page turns keep their own short pauses. For a very
   large model (around 100,000 parts) land several parts on one beat, one click per beat, so the
@@ -349,9 +363,9 @@ uses both.
 ### Minifig hands hold bars only
 
 A part placed near another is not joined to it: check the kind of connection, never placement by
-proximity. A minifig hand is the clearest case (owner 2026-10-23, Niagara: a fishing rod, then a
+proximity. A minifig hand is the clearest case (2026-10-23, a waterfall build: a fishing rod, then a
 camera, were put "in" hands without a bar — the rod swung on its own pivot, the camera body sat in
-the clip; "레고 손에 꽂을 수 있는 부분과 아닌 부분이 있는데 그 부분이 제대로 처리가 안되고 있네").
+the clip; a hand has parts that can hold something and parts that cannot, and this was not handled).
 
 - A hand (LDraw `3820`, formerly `983`, and every hand inside a composite arm or torso) is a C-clip
   for a 3.18 mm bar (8 LDU across). In `3820.dat` the grip centre is (0, -0.8229, -9.8948), its axis
@@ -371,7 +385,7 @@ the clip; "레고 손에 꽂을 수 있는 부분과 아닌 부분이 있는데 
   angle and offset; bars come from the part's radius-4 cylinder primitives (holes marked
   `BFC INVERTNEXT` and studs are not bars). Run it after every model change that adds or moves a
   minifig, and before any render.
-- A correct grip is not yet a correct pose (EV-44; Gwanghwamun: a tourist's camera passed the grip
+- A correct grip is not yet a correct pose (EV-44; a landmark model: a tourist's camera passed the grip
   test held upside down). Try both bar ends and every turn about the grip, and keep the item's own up
   pointing up and its front where the figure looks. The check lists a held item whose own up points
   more than 120 degrees from up as a CHECK line to look at, not a failure (a sword held point-down may
@@ -383,13 +397,13 @@ the clip; "레고 손에 꽂을 수 있는 부분과 아닌 부분이 있는데 
 
 For a model designed freely (no set inventory): a statue, a person, an animal, a landmark with
 curves. This is the scope of mega builds only (landmarks, statues, scenes, official-set mega builds);
-owner 2026-10-27: "메가 빌드만 부품 상관없이 다 쓰는거고, 일반 따라하기는 실제 쉽게 구할 수 있는 부품으로 해야 해".
+only mega builds use any part regardless of availability (2026-10-27).
 A regular follow-along build (a car series, anything viewers build along with) uses parts viewers can
-easily get, by default the parts, colours and quantities of one Classic 10696 box, never the all-lines
-vocabulary below. Owner reviews of brick busts (2026-10-26/27, EV-34, EV-35):
+easily get, by default the parts, colours and quantities of one small classic kids box, never the all-lines
+vocabulary below. Reviews of brick busts (2026-10-26/27, EV-34, EV-35):
 
-- **Parts by curvature, from every line (mega builds).** A narrow part vocabulary looks forced ("사용한 블록의
-  종류가 제한적이라 억지로 끼워맞춘 느낌"). Choose parts per region by how the surface bends: big smooth
+- **Parts by curvature, from every line (mega builds).** A narrow part vocabulary looks forced (a model built from few
+  block kinds feels squeezed to fit). Choose parts per region by how the surface bends: big smooth
   parts (2x2 to 2x4 curved slopes, double-curved and inverted slopes, wedges, large plates and tiles)
   on broad areas, small expressive parts (cheese slopes, 1x1 curves, round and quarter tiles, tooth
   plates, clips and bars) only at features. Take them from the whole catalogue (sculpting and SNOT
@@ -410,12 +424,13 @@ vocabulary below. Owner reviews of brick busts (2026-10-26/27, EV-34, EV-35):
 - **Every side from photos (EV-79).** Collect current photos of the real subject's rear and sides as
   well as its front, and compare renders from those directions too, before the model is shown. A
   landmark model built only from front views missed the rear stairs and their railings until a
-  separate back-side check (Gwanghwamun gate, 2026-11-29). Record each photo's source, licence and date.
+  separate back-side check (a landmark gate, 2026-11-29). Record each photo's source, licence and date.
 
 ### Arches, overhangs and strength (mega models)
 
-Owner reviews of a landmark gate (2026-11-29, EV-76 to EV-78): real builders shape openings with real
-arch parts, keep the core hollow, carry overhangs on long parts, and prefer the longest part that fits.
+Reviews of a landmark gate (2026-11-29, EV-76 to EV-80): real builders shape openings with real
+arch parts, keep hidden insides hollow, carry overhangs on long parts, and take long, large and thick
+parts first.
 A passing order gate does not by itself show that an overhang is strong.
 
 - **Arches: real arch parts first.** Before shaping any opening, search the whole parts library by
@@ -430,22 +445,31 @@ A passing order gate does not by itself show that an overhang is strong.
   segment from horizontal. Going up from the floor the angle never rises again (non-increasing from
   vertical to the flat crown); short part-edge lips (under about 6 LDU) are listed apart. A rise reads
   as a kink even when every part on its own looks curved. Show the drawing with the angles marked.
-- **Hollow core.** Walls, bases and roofs are not filled solid to the inside: leave the middle empty,
-  stand pillars at intervals and bridge them with large plates. Check that no pillar shows through an
-  opening from the film's cameras.
+- **Part priority: long, large and thick first (EV-80).** For every region pick, in this order:
+  (1) full-height bricks before plates; plates only where a curve, a height step, a bond between
+  courses, a colour stripe or a surface finish needs them; (2) the longest part that fits; (3) the
+  largest area. A builder uses long, large, thick parts; a generator tends to stack many short, thin
+  ones.
+- **Hidden places are not filled (hollow core).** Wherever the inside cannot be seen (walls, bases,
+  roofs, the core of a base or a statue), do not fill it solid: leave it empty, stand pillars at
+  intervals and bridge them with large plates. Check that no pillar shows through an opening from the
+  film's cameras, and that the bridging plates are held (strength check below).
 - **Overhangs on long parts.** Eaves, roof edges and any cantilever are carried by long plates or
   bricks that run unbroken from the projecting tip back into the core, with joints staggered between
   courses; never a chain of short parts. Report each overhang's projecting length against its anchored
   length.
-- **Long parts first.** Whenever a longer brick, plate or tile fits, choose it: a builder uses long
-  parts, a generator tends to stack many short ones. `scripts/ldraw-long-parts.mjs` is the separate
-  check: it lists every run of same-kind, same-width, same-colour pieces end to end in one course that
+- **The priority check.** `scripts/ldraw-long-parts.mjs` is the separate check of that order. Thick
+  first: three plain plates stacked on one footprint (same size, colour and orientation, touching)
+  become one real brick of that size, one brick per three plates in a taller stack; plates that a
+  curve, step, bond, stripe or finish needs are given `--keep`. Long first: it then lists every run of same-kind, same-width, same-colour pieces end to end in one course that
   fewer longer library parts can cover (parts before and after), keeps new seams off the seams of the
   courses above and below, never touches slopes, curves, arches or parts with "with" in the title, and
   leaves deliberate same-colour patterns alone with `--keep <regex>` (part id or the item's group
   `g`). Whether a length exists in that colour is not in the parts library: check the new parts list
   against a colour catalogue, or pass the allowed ids with `--only`. It writes merged placements only
-  with `--out`.
+  with `--out`. A brick made from a plate stack may then join a longer run. On a large landmark model
+  of 35,110 parts it found 550 three-plate stacks on 438 footprints (mostly 1 x 1 plates) and 6,623
+  fewer parts in all.
 - **Static strength (advisory).** `scripts/ldraw-strength.mjs` finds the seated studs and joints
   (the order gate's own stud test), each part's weight from a mass table the caller supplies (for
   example catalogue weights per part) and centre of mass, and asks a linear programme
@@ -543,6 +567,9 @@ step_duration = natural_duration / tempo
 - Report the factor. A factor beyond roughly 0.7 to 1.5 means the steps are too many or too long
   for the target: cut or merge steps, or ask whether the target should change, rather than
   speeding up until steps cannot be read.
+- Length does not dictate pacing: for a follow-along Fast Build the constant per-step time comes first
+  (for example 0.4 s per brick) and the length follows. A target such as 60 s is a
+  guide, not a cap; a few seconds over is fine. Do not squeeze the per-brick time to hit a number.
 - Keep a floor for each step (long enough to read a change) and let the floor, not the tempo, win
   (`--floor`): the steps at the floor stay there, the others take the rest, and the report says when
   the target cannot be reached because of the floors.
