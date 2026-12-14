@@ -5,6 +5,13 @@ description: Make a narrated video drawn in code from any source. Use for any vi
 
 # Super Video Agent
 
+For continuous 2D character motion, see [2D mesh deformation and acting](references/craft.md#2d-mesh-deformation-and-acting). Choose controls for the intended action and inspect the moving silhouette at delivery size.
+
+For long projects, keep a private decision index outside the distributed files.
+Record current inputs, superseded decisions, evidence, open questions and the next step.
+On resume reconcile the index with the latest instructions and source revisions.
+Keep local paths, transcripts, review records and account details out of public examples. Link to the private FILM.md for per-film progress.
+
 Make one film from whatever the user hands you. Draw every frame in code, render it, watch your
 own frames, fix, and deliver.
 
@@ -54,9 +61,11 @@ use, adapt or ignore; none of it is a template.
    started with and reports.
 3. **Something changes every moment.** A new line brings a new picture. No frame
    sits frozen. No composition repeats while only the caption changes.
-4. **Watch your own output.** Render frames, look at them, fix, repeat. You cannot watch motion or
-   hear audio: every claim about either comes from a measurement or a frame you actually looked
-   at. Say what you did not check.
+4. **Review footage and the final encode by default.** Apply [media review](references/qa.md#media-review)
+   without waiting for a separate request. With Video Understanding and audio support,
+   call `video_view` with frames and audio on the same time window for timed action and sound.
+   Without that capability, inspect sampled images and measure signals. Report
+   the method, actual coverage and gaps. Never count contact sheets alone as audiovisual review.
 5. **Rendering is the costliest work: reuse what exists.** Render or encode only the spans that
    changed (`render.mjs --span`, `--only` for browser pictures; affected Blender frames and
    reassembly in `references/blender.md`), copy the rest without re-encoding, and build what
@@ -156,7 +165,8 @@ use, adapt or ignore; none of it is a template.
 4. Render → look at a contact sheet → fix → repeat until it holds. After the sounds are built:
    write `sound-cards.json` → `sfx-cards.mjs measure`, `judge`, `report` (`references/sound.md`
    "Sound cards"); redesign any sound scoring fit < 8, re-measure, re-judge, up to 3 rounds
-5. Final render; report numbers, what you looked at, what you did not check, and a few
+5. Final render → run media review on the delivered encode (references/qa.md).
+   Report numbers, what you looked at, what you did not check, and a few
    timestamps for the owner to listen to; print the cost and time report to the user (below)
 ```
 
@@ -256,6 +266,7 @@ what was done, what was not, and what is asked of it:
 Done: what this stage made or changed
 Files left: <path> - what it is (done markers, drafts and old drafts included)
 Checked: what you looked at or measured, and the result
+Media review (when applicable): file revision, runtime/tool, time windows, sampling, audio heard, gaps
 Not checked: what you did not look at, could not measure, or took on trust
 Decisions: choices made and why
 Needs from the owner: what only they can supply

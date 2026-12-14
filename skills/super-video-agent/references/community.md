@@ -39,8 +39,7 @@ Only what a production channel needs and the viral cases did not solve:
   voiceover and a JSON of line times);
 - facts stay true to the source (a promo or a case study cannot invent numbers);
 - the voice can be swapped and cloned, with license checks;
-- the bundled render/review scripts measure what the model cannot watch or hear (dead air,
-  sync, loudness) — as help, not as rules.
+- the bundled render/review scripts measure dead air, sync and loudness alongside media review.
 
 ## What viewers still criticized
 

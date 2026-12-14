@@ -551,3 +551,9 @@ Super Video Agent 源自下面這些 Reddit 貼文：它們展示了給 Claude O
 執行階段相依套件及其授權列在 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
 由 [DubDubDub Corp.](https://ww-w.ai) 製作 · [Super Video Agent License 1.0](LICENSE)：可以使用與修改它來製作你自己的影片，包括商業用途。不允許轉售、綁進付費課程或產品、作為託管服務提供，以及再散布。1.3.3 及更早版本仍採用 Apache-2.0。
+
+## Antigravity · 1.25.0
+
+新增影音檢查範圍記錄、事件剪輯清單與選用的重複零件批次處理。音訊檢查需要主機支援。
+
+[Antigravity ZIP](https://github.com/ww-w-ai/super-video-agent/releases/download/v1.25.0/super-video-agent-antigravity.zip) · [Install and verify](https://github.com/ww-w-ai/marketplace#antigravity)

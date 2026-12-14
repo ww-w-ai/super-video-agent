@@ -27,7 +27,7 @@ Browser APIs the engine/scene touch (the whole surface — small):
 - No requestAnimationFrame / setTimeout / navigator / localStorage in the 2D path.
 
 ## Validation target
-Primary: `codereel-workspace/samples/2026-10-15-muse-wonder-argon` — pure 2D (0 webgl
+Primary: `samples/2d-reference` — pure 2D (0 webgl
 refs), 1920x1080, 30 fps, ~677 s / 20313 frames. Fonts: Pretendard(4), BlackHan, Anton,
 Bebas, Handwriting. Images: assets/images/sva-logo.png.
 Secondary: `2026-10-13-artex-korean-edition` (2D, handwriting font).

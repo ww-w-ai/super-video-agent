@@ -23,7 +23,7 @@ ffprobe: both `out/native-2d.mp4` and `out/native-3d.mp4` = 1920x1080, 300 frame
 
 ## Install findings (blockers hit)
 
-- `gl` does not build on node 24 (V8 headers need C++20, bundled ANGLE needs `auto_ptr`; also needs `python` on PATH). There is no prebuilt binary for node 24. It installs from prebuild on node 22 (`/Users/taehyoungkim/.nvm/versions/node/v22.18.0`). `render-3d.mjs` must run under node 22.
+- `gl` does not build on node 24 (V8 headers need C++20, bundled ANGLE needs `auto_ptr`; also needs `python` on PATH). There is no prebuilt binary for node 24. It installs from prebuild on node 22 (v22.18.0). `render-3d.mjs` must run under node 22.
 - headless-gl is WebGL1 only. three >= r163 requires WebGL2 (`gl.texImage3D is not a function` on current three 0.186). Fallback used: three 0.160.0 installed as the alias `three-webgl1`. Current `three` 0.186 is also installed (SVA `new-reel.mjs --3d` vendors it for the browser path).
 - Not committed. `package.json` gained `skia-canvas`, `three`, and (from the node 22 install) `gl` and `three-webgl1`. Review before merging; `gl` is a native module with a Node-ABI constraint.
 - headless-gl is unmaintained-ish (last 8.1.6, 9.0.0-rc only). A GPU path on the server (EGL on L40S) would need a different binding, to be benchmarked separately.

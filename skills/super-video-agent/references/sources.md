@@ -3,6 +3,47 @@
 Save what you use into `reels/<slug>/source/` so the film can be rebuilt without the network.
 Note in `FILM.md` which file or URL each fact came from.
 
+## Remakes and fresh analysis
+
+For a remake, locate the editable scene, its model, textures, timing and sound before
+substituting a simpler model. Check references in the entry point for missing assets.
+Render a representative detail and compare at the same timestamp and output size.
+Record which details were recovered, rebuilt or lost. Technical QA alone does not
+establish that a remake improves the original.
+
+For independent analysis of raw footage, use only the specified source. Exclude prior
+edits and tags. Use audio peaks to find candidate events, then verify the action on
+both sides of each peak. Keep source time separate from replay time. Label projected
+2D tracks as such and mark gaps where the subject is obscured.
+
+Apply [media review](qa.md#media-review) when analyzing footage. For joint audiovisual review, request synchronized picture and original sound from
+the same source window. Revisit ambiguous contacts at a finer time step, then follow
+the restart. Log window coverage, sampling rates, actual audio availability and
+whether labels were already seen. Distinguish a whole-track signal scan from watching
+and hearing a clip. A loud reaction can follow a turnover or stoppage. Keep the
+sound cue separate from the visual decision and mark unresolved conflicts.
+Do not infer internal video encoding from the input file format.
+
+For basketball field goals, record rim passage and the next possession separately.
+Check a tight sequence for the ball passing down through the rim and net. Follow
+the defending team through any substitution or delay to a baseline inbound pass
+into play. Check the passer's feet against the end line when visible. If obscured, follow
+the ball from recovery through the receiver's first live action. Look for movement
+toward the baseline without dribbling, a wait with the ball held, teammates
+resetting, a pass back onto the court and the receiver beginning to dribble.
+Use converging cues to label an inferred inbound. Walking alone is insufficient.
+A rebound followed by a live dribble or outlet counts against a make. An inbound
+alone can follow another stoppage. Review unresolved conflicts or insufficient evidence.
+For assists, log the final pass, receiver, creation after the catch and made shot.
+For rebounds, follow a miss through tips to control or a deliberate putback.
+Review rapid changes at higher frame rates and flag dead balls separately.
+
+For blind evaluation, keep scoresheets, linked players and prior annotations closed.
+If already seen, disclose exposure and use an unseen game for independent testing.
+Freeze the predictions, exclusions, time tolerance and one-to-one matching rule
+with a checksum before reading labels. Report unmatched events on both sides.
+Separate team and time agreement from player attribution. Save later reviews separately.
+
 ## Script, storyboard or narration
 
 It carries the user's own words, so first ask: use the narration as written, or rework it?

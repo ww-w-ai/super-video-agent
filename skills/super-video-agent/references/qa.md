@@ -1,5 +1,52 @@
 # QA — what the tools measure and what they cannot see
 
+## Media review
+
+For footage analysis, edit decisions based on action or sound, and final video QA, select the
+review method at the start of each session. A request to review a video is sufficient. Skip
+media inspection for mechanical operations with supplied timestamps or metadata-only requests.
+Respect offline constraints. A connector may upload local media.
+
+- **Audiovisual tools available** — discover Video Understanding and check whether the
+  active model accepts audio results. When available and permitted, use it first for video
+  review, even if a contact sheet already exists. For a local MP4 or WebM call `get_metadata`
+  once per file revision, then pass its `source_ref` to `video_view`. For an uploaded
+  `sediment://` pointer use it directly. Request `modalities: ["frames", "audio"]` for
+  synchronized action and sound. Inspect the returned media. Tool discovery, metadata and
+  an audio track flag alone prove no coverage. For a silent source use frames only.
+- **Frame and signal tools only** — assume sampled frames and signal measurements
+  unless a working audiovisual tool is actually available. Apply this fallback in any runtime
+  lacking the tool or permission. With frame-only access describe visible evidence and gaps.
+  Measure levels, onsets and timing separately. Mark listening and perceptual sync unchecked.
+  If joint review was required, leave it outstanding and pass the exact file and intervals
+  to a capable session. Never silently downgrade the requested review.
+
+Use source timestamps. Inspect the requested interval directly. For long material sample
+across its duration, then revisit fast actions, cuts and sound cues at higher density with
+context on both sides. Follow `next_cursor` with unchanged settings for remaining pages.
+If audio is missing, check subsequent pages and retry audio for the interval when supported.
+Report tool failures, partial returns and unsupported audio separately from a silent file.
+For a new export at the same path obtain a fresh reference and repeat affected checks.
+
+In FILM.md record the file revision, runtime and tool, duration, requested and actually
+observed time ranges per modality, sampling fps and resolution when known, and unreviewed
+intervals. Distinguish source fps, requested fps and observed samples. Mark unknowns.
+Summarize this evidence at handoff. A full-duration sample can still miss a single frame.
+Use decoded frame checks for exact timing or flicker. Keep full-track measurements separate
+from listening. Never infer the model's internal encoding from a tool call.
+
+## Reviewing timed action
+
+On the mixed export, watch and listen across the cut or action, including the adjacent
+words. For a long film, sample across the duration, then revisit rapid events at higher
+frame density with audio at the same timestamps. Check the named part, its motion and
+the sound together. When clicks compete with speech, accent selected placements and
+duck effects under the voice. Reopen the new export even if its filename is unchanged.
+A viewer's old media handle may still play the earlier mix. Recheck the changed interval
+and final loudness.
+Report the time range, what you saw and heard, and any unreviewed audio or frames.
+Frame sampling alone cannot confirm sound alignment or rule out single-frame defects.
+
 ## Gates
 
 | Gate | Tool | Pass |
@@ -221,3 +268,21 @@ points at the line that causes it, the state scan confirms it in the rendered ti
 
 Three review rounds. After the third, deliver with a remaining-issues list rather than looping.
 Each round: one ranked fix list, fix all of it, one re-render — not fix-one-render-one.
+
+## File-bound evidence and edit decisions
+
+Use absolute paths. Run `node <skill>/scripts/media-evidence.mjs init <video> <record.json>`
+with ffprobe available. Use a new record per export. Fill in runtime, actual windows, resolution,
+requested coverage and limitations. For example, a sampled two-second window might contain
+`{"range":[0,2],"method":"video_view","fps":4,"heard":true,"observation":"1s cut and tone"}`.
+Other methods are frames, signal and audio. Use heard=false for signals or frames. Use
+"unknown" for missing sample rates. Run the same command with check to report uncovered
+windows. This checks declarations and file identity. It cannot establish that a reviewer
+listened or that the result passed QA. Link the report in FILM.md.
+
+For source highlights, enter events such as
+`{"id":"hit1","start":0.5,"at":1,"end":1.5,"status":"confirmed","evidence":"visible contact"}`.
+Use candidate for unverified peaks, rejected for false positives. Run cuts in place of check
+to output a JSON edit list. Times are seconds, end exclusive. Overlaps merge at normal speed.
+Keep replay and slow-motion mappings separate. Compare the output mix at each new cut.
+See [OpenTimelineIO markers](https://opentimelineio.readthedocs.io/en/latest/api/python/opentimelineio.schema.html).

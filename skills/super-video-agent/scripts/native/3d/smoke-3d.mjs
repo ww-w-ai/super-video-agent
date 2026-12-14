@@ -8,8 +8,10 @@ import { loadReel3D } from "../reel-host-3d.mjs";
 process.on("unhandledRejection", (e) => { console.error("UNHANDLED REJECTION:\n", e && e.stack ? e.stack : e); process.exit(1); });
 process.on("uncaughtException", (e) => { console.error("UNCAUGHT:\n", e && e.stack ? e.stack : e); process.exit(1); });
 
+if (!process.argv[2]) throw new Error("Usage: node smoke-3d.mjs /path/to/reel [times]");
+const reelDir = path.resolve(process.argv[2]);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const reelDir = process.argv[2] || "/Users/taehyoungkim/Documents/DEV/ww-w-ai/codereel-workspace/samples/day04-foldable-iphone/reel";
+
 const times = (process.argv[3] || "0.5").split(",").map(Number);
 
 console.log("loading reel:", reelDir);

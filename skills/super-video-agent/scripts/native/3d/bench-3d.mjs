@@ -7,8 +7,10 @@ import { loadReel3D } from "../reel-host-3d.mjs";
 
 process.on("unhandledRejection", (e) => { console.error("UNHANDLED:", e && e.stack ? e.stack : e); process.exit(1); });
 
+if (!process.argv[2]) throw new Error("Usage: node bench-3d.mjs /path/to/reel [startSeconds] [frameCount]");
+const reelDir = path.resolve(process.argv[2]);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const reelDir = process.argv[2] || "/Users/taehyoungkim/Documents/DEV/ww-w-ai/codereel-workspace/samples/day04-foldable-iphone/reel";
+
 const startT = Number(process.argv[3] ?? 0.5);
 const nFrames = Number(process.argv[4] ?? 60);
 

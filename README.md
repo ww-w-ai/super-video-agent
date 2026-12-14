@@ -651,3 +651,11 @@ given a premise and room to work. Thank you to their makers.
 Runtime dependencies and their licenses are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Built by [DubDubDub Corp.](https://ww-w.ai) · [Super Video Agent License 1.0](LICENSE): use and modify it to make your own videos, commercial ones included. Reselling it, bundling it into paid courses or products, hosting it as a service, and redistributing it are not allowed. Versions 1.3.3 and earlier remain under Apache-2.0.
+
+## Antigravity · 1.25.0
+
+Review synchronized video and audio where available, record coverage by file digest, export confirmed highlights and batch repeated static parts. The native 3D examples now take input paths as arguments.
+
+The complete production guide is bundled beside the skill. Audio review depends on available host tools.
+
+[Antigravity ZIP](https://github.com/ww-w-ai/super-video-agent/releases/download/v1.25.0/super-video-agent-antigravity.zip) · [Install and verify](https://github.com/ww-w-ai/marketplace#antigravity)

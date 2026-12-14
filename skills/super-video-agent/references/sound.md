@@ -178,7 +178,7 @@ sfx cue times are measured from the film's t = 0, lead included.
 - **Repeated effects sit below the main one.** A sound that returns many times (a tick, a step, a
   click) is texture; the effect that marks a scene's event is the main one. Give the repeated kind
   a lower `gain` than the main effect so it never competes with it, and settle the difference by
-  comparing two short A/B clips of the same few seconds at two gains. The model cannot hear: give
+  comparing two short A/B clips of the same few seconds at two gains. When audio is supported, listen to both. Give
   the owner both clips to listen to, and report the measured peak of each (`sfx-cards.mjs
   measure`).
 - **A film with little or no narration.** `render.mjs` masters the whole mix with one static gain
@@ -206,7 +206,7 @@ sfx cue times are measured from the film's t = 0, lead included.
 
 ## 5. What to report
 
-The model cannot hear. `review.mjs` measures loudness, true peak, the longest silence, and each
+Follow [media review](qa.md#media-review) for listening coverage. `review.mjs` measures loudness, true peak, the longest silence, and each
 sync mark's sound onset (a `sync: true` cue with no sound fails). Report those numbers, then name a few timestamps for the owner to
 listen to: the first effect, a scene handoff, the loudest moment, the ending.
 

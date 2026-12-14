@@ -8,6 +8,8 @@ import { register } from "node:module";
 import { create, globals } from "webgpu";
 import skia from "skia-canvas";
 
+if (!process.argv[2]) throw new Error("Usage: node gltf-test.mjs /path/to/model.glb");
+const glbPath = path.resolve(process.argv[2]);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skill = path.resolve(here, "..", "..", "..");
 const threeBuild = path.join(skill, "node_modules", "three", "build");
@@ -75,7 +77,7 @@ scene.background = new THREE.Color(0x303848);
 scene.add(new THREE.AmbientLight(0xffffff, 1.2));
 const dir = new THREE.DirectionalLight(0xffffff, 2.0); dir.position.set(4, 8, 6); scene.add(dir);
 
-const glbPath = "/Users/taehyoungkim/Documents/DEV/ww-w-ai/codereel-workspace/samples/day04-foldable-iphone/reel/assets/models/desk/props-desk.glb";
+
 console.log("loading", glbPath, "exists:", fs.existsSync(glbPath));
 const loader = new GLTFLoader();
 const gltf = await loader.loadAsync(pathToFileURL(glbPath).href);

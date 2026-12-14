@@ -37,7 +37,7 @@ Create the scene with Python through the selected executable:
 ```
 
 Use an argument array when launching a subprocess. Never interpolate executable paths into a
-shell expression. BASH PATHS: never `cd` in a Bash command — every path absolute. `cd X && …` trips the permission classifier as a path-resolution bypass even in bypass mode, and stalls an autonomous run on a prompt.
+shell expression. Resolve executable and asset paths before launching Blender.
 
 Keep the maintained `scene.py` and its assets in the reel. Save a `.blend` for inspection.
 Record which file is authoritative; do not regenerate over manual `.blend` edits. `reel.html`
