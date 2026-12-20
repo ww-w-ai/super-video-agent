@@ -16,6 +16,11 @@ the hard lines in SKILL.md still win.
 - **Ask once, if at all.** One ask (like, save, follow) on the last beat, or none. In Korean,
   say "하트" rather than "좋아요". A brand mark only small, or at the end.
 - **One accent.** In the hook title, one phrase in a single strong color; the rest plain.
+- **Separate the opening hook from source/reference callouts.** Keep the opening `0–3 s` hook
+  focused on a crisp 2-line visual title plus 1 short hook question so the viewer grasps the core
+  premise immediately without text overload. Move source, reference, or detail callout narration
+  onto the later scene that actually shows the original reference alongside a visual badge or
+  pointer, so spoken callouts and on-screen pointers stay tightly synchronized.
 
 ## Impact is content: the emotion curve (all Shorts, LEGO included)
 

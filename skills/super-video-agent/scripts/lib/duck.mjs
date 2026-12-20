@@ -155,3 +155,15 @@ export function formatDuckSwingReport(r) {
 
 export const DUCK_DB_DEFAULT = DEFAULT_DUCK_DB;
 export const DUCK_RAMP_SEC_DEFAULT = DEFAULT_RAMP_SEC;
+
+/**
+ * Narration-led Smooth Voice Ducking preset (-25 LUFS BGM bed, -6.5 dB dip,
+ * 0.95 s gap merge, 0.35 s ramp-in, 0.50 s ramp-out) for speech-led videos
+ * where -2.5 dB is too subtle and -10 dB feels choppy.
+ */
+export const VOICE_DUCK_PRESET = Object.freeze({
+  duckDb: -6.5,
+  rampInSec: 0.35,
+  rampOutSec: 0.5,
+  holdGapSec: 0.95,
+});

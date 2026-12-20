@@ -625,8 +625,8 @@ Super Video Agent는 아래 Reddit 게시물들에서 출발했습니다. Claude
 
 [DubDubDub Corp.](https://ww-w.ai)가 만들었습니다 · [Super Video Agent License 1.0](LICENSE): 내 영상을 만드는 데는 상업용을 포함해 자유롭게 쓰고 고칠 수 있습니다. 스킬을 되팔기, 유료 강의·상품에 끼워 팔기, 호스팅 서비스로 제공하기, 재배포하기는 허용하지 않습니다. 1.3.3 이하 버전은 Apache-2.0으로 남습니다.
 
-## Antigravity · 1.25.0
+## Antigravity · 1.25.1
 
-영상·음성 검수 범위를 파일별로 기록하고 확정 이벤트를 편집 목록으로 내보낼 수 있습니다. 반복 부품 묶음은 선택 기능입니다. 음성 검수에는 지원 도구가 필요합니다.
+영상·음성 검수 범위를 파일별로 기록하고 확정 이벤트를 편집 목록으로 내보낼 수 있습니다. 반복 부품 묶음은 선택 기능이며, 3D 고해상도 readPixels/색감·배경 전환, 쇼츠 오프닝 훅 분리, 내레이션 중심 부드러운 보이스 덕킹 프리셋(`VOICE_DUCK_PRESET`)이 추가되었습니다. 음성 검수에는 지원 도구가 필요합니다.
 
-[Antigravity ZIP](https://github.com/ww-w-ai/super-video-agent/releases/download/v1.25.0/super-video-agent-antigravity.zip) · [Install and verify](https://github.com/ww-w-ai/marketplace#antigravity)
+[Antigravity ZIP](https://github.com/ww-w-ai/super-video-agent/releases/download/v1.25.1/super-video-agent-antigravity.zip) · [Install and verify](https://github.com/ww-w-ai/marketplace#antigravity)

@@ -152,6 +152,12 @@ sfx cue times are measured from the film's t = 0, lead included.
   mix the music this way. Measure the result on the separate stems, not by ear: momentary loudness
   of voice and music during lines and of the music in the gaps (that film: voice -14.4, music
   -23.7 during lines, music -19.7 in gaps, -16 LUFS master), and write the numbers in `FILM.md`.
+- **Smooth Voice Ducking (`-6.5 dB`) for narration-led videos.** When narration leads the video so
+  that a `-2.5 dB` dip leaves music competing with speech, while a `-10 dB` duck feels choppy or
+  pumps between lines, use a **`-25 LUFS`** BGM bed with a **`-6.5 dB`** voice dip, **`0.95 s`**
+  gap merge (keeps the bed lowered across brief pauses between adjacent lines), **`0.35 s`**
+  ramp-in before speech, and **`0.50 s`** ramp-out after speech (`VOICE_DUCK_PRESET` in
+  `scripts/lib/duck.mjs`).
 - **Fades.** Fade every decrease in sound level. Choose `fadeOutSec: 0` only for an intentional hard cut.
   `meta.sound.fadeOutSec` sets the final bed fade (default 30 ms); narration keeps its own clip fades.
   A file cue (a library file or a clip's sound) takes optional fade fields, in `plan.json`

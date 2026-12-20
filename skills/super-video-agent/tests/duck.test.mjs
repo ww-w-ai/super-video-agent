@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { dbToLinear, mergeDuckWindows, isDuringNarration, buildDuckVolumeExpr } from "../scripts/lib/duck.mjs";
+import { dbToLinear, mergeDuckWindows, isDuringNarration, buildDuckVolumeExpr, VOICE_DUCK_PRESET } from "../scripts/lib/duck.mjs";
 
 test("dbToLinear: 0dB is unity, -6dB is about half amplitude", () => {
   assert.equal(dbToLinear(0), 1);
@@ -83,4 +83,16 @@ test("buildDuckVolumeExpr: ffmpeg evaluates an expression with many windows (min
 test("mergeDuckWindows: a breath shorter than HOLD_GAP_SEC between lines stays ducked", () => {
   const merged = mergeDuckWindows([{ start: 0, end: 2 }, { start: 2.6, end: 4 }, { start: 5.5, end: 6 }], 0.08);
   assert.deepEqual(merged, [{ start: 0, end: 4 }, { start: 5.5, end: 6 }]);
+});
+
+test("VOICE_DUCK_PRESET: frozen narration-led preset with negative duckDb attenuation", () => {
+  assert.ok(Object.isFrozen(VOICE_DUCK_PRESET));
+  assert.equal(VOICE_DUCK_PRESET.duckDb, -6.5);
+  assert.equal(VOICE_DUCK_PRESET.rampInSec, 0.35);
+  assert.equal(VOICE_DUCK_PRESET.rampOutSec, 0.5);
+  assert.equal(VOICE_DUCK_PRESET.holdGapSec, 0.95);
+  const floor = dbToLinear(VOICE_DUCK_PRESET.duckDb);
+  assert.ok(floor > 0.45 && floor < 0.5, `expected -6.5 dB linear floor ~0.473, got ${floor}`);
+  const expr = buildDuckVolumeExpr([{ start: 1, end: 2 }], { duckDb: VOICE_DUCK_PRESET.duckDb, rampSec: VOICE_DUCK_PRESET.rampInSec });
+  assert.ok(expr && expr.includes(floor.toFixed(6)));
 });
