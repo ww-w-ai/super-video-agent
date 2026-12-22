@@ -552,8 +552,8 @@ Super Video Agent 源自下面这些 Reddit 帖子：它们展示了给 Claude O
 
 由 [DubDubDub Corp.](https://ww-w.ai) 制作 · [Super Video Agent License 1.0](LICENSE)：可以使用和修改它来制作你自己的视频，包括商业用途。不允许转售、捆绑进付费课程或产品、作为托管服务提供，以及再分发。1.3.3 及更早版本仍采用 Apache-2.0。
 
-## Antigravity · 1.25.2
+## Antigravity · 1.25.3
 
-新增音视频审核范围记录、事件剪辑清单与可选的重复零件批处理，以及无骨骼层次 3D 关节动画（`pivots.json`）、1:1 模块化 3D 部件形变过渡、3D 顶点镜像对称检查、3D 高 DPI readPixels/色彩与背景过渡、短视频开场钩子分离和旁白主导平滑语音压低预设（`VOICE_DUCK_PRESET`）。音频审核取决于主机提供的工具。
+新增音视频审核范围记录、事件剪辑清单与可选的重复零件批处理，以及明亮高光 Cycles 产品静帧灯光与复杂模型砖缝预设、倒置翻转双帧门禁与完整飞行轨迹碰撞检查、仅非标准方向 3D 引导箭头、非装配过渡最低速度下限、静态页/尾部无损复用、STT 关键词（颜色/数字）替换告警、无骨骼层次 3D 关节动画（`pivots.json`）、1:1 模块化 3D 部件形变过渡、3D 顶点镜像对称检查与旁白主导平滑语音压低预设（`VOICE_DUCK_PRESET`）。音频审核取决于主机提供的工具。
 
-[Antigravity ZIP](https://github.com/ww-w-ai/super-video-agent/releases/download/v1.25.2/super-video-agent-antigravity.zip) · [Install and verify](https://github.com/ww-w-ai/marketplace#antigravity)
+[Antigravity ZIP](https://github.com/ww-w-ai/super-video-agent/releases/download/v1.25.3/super-video-agent-antigravity.zip) · [Install and verify](https://github.com/ww-w-ai/marketplace#antigravity)
