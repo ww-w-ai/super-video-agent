@@ -263,6 +263,12 @@ points at the line that causes it, the state scan confirms it in the rendered ti
   wrong: `render.mjs` fails the segment before it is published, `verify.mjs` fails its probe and
   `still.mjs` exits 1 with a DIAGNOSIS line. A GL warning is printed for you to read and does not
   stop anything, and `state-checks.mjs` prints both without changing its exit code.
+- **3D assembly mirror-symmetry check** — Before rendering a symmetrical multi-part 3D model,
+  compare paired `(-X, Y, Z)` and `(+X, Y, Z)` sub-meshes using X-reflected 3D vertex distance
+  (pairing chiral left/right part molds). Any paired rotation/geometry mismatch (`> 1–2` model
+  units) is an accidental orientation error and should be fixed to `0`; intentionally unpaired
+  off-center props (such as a weapon in one hand and a shield in the other) are allowed once
+  verified as deliberate design.
 
 ## Round limit
 
