@@ -428,9 +428,16 @@ Trigger table: the change you made picks the command.
 | Change | Command |
 | --- | --- |
 | named scenes' drawing or footage | `render.mjs <dir> --only <shotIds>`, or `--span <from>-<to>` for seconds |
+| static-page hold duration or tail-only edit | extract the static frame (or render only the changed tail span) and splice onto the untouched body with lossless `-c copy` / `--assemble` — never re-render from frame 0 |
 | voice only, same slots | no picture render; remix the audio |
 | first render (nothing cached) | plain `render.mjs <dir>` |
 | cannot name what changed: shared helper, style, font or asset; shifted line timings (a moved frame range re-renders); resuming an interrupted render (finished segments are reused) | plain `render.mjs <dir>`: reuses a segment whose range and first, middle and last frames match; an edit between those frames is missed, so add those shots with `--only` |
+
+**Static-page and tail-only timing edits.** When only a static card's hold time (such as a parts-list
+page) or a film's ending tail changes, never re-render the video from frame 0. Extract the static
+frame as a still (or render only the changed tail span), encode that short segment with matching
+fps, pixel format and codec parameters, and concatenate it with the untouched body using lossless
+stream copy (`-c copy` or `--assemble` EDL).
 
 Every segment is encoded with a keyframe every `round(fps)` frames (one second), so a later cut
 copies whole GOPs and re-encodes only the frames up to the next keyframe. A segment from an older

@@ -2,7 +2,7 @@
 // python — scripts/lib/stt-compare.mjs is pure text math).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalize, cer, compareLine, isGrossMismatch, tailCleared } from "../scripts/lib/stt-compare.mjs";
+import { normalize, cer, compareLine, isGrossMismatch, tailCleared, keyTermMismatch } from "../scripts/lib/stt-compare.mjs";
 
 test("normalize: lowercases and strips whitespace/punctuation, keeps letters/digits of any script", () => {
   assert.equal(normalize("Hello, World!"), "helloworld");
@@ -95,4 +95,27 @@ test("Korean -예요 and -에요 are one spelling: no difference, and the tail c
   assert.equal(tailCleared("저는 더비예요.", "저는 더비에요", "ko"), true);
   assert.equal(tailCleared("저는 더비예요.", "저는 더비", "ko"), false);
   assert.ok(cer("이건 무료예요", "이건 무료에요", "en") > 0);
+});
+
+test("keyTermMismatch: flags low-CER colour or number substitutions on short lines", () => {
+  // 1-char CJK colour swap (CER ~0.09) would pass isGrossMismatch, but keyTermMismatch flags it.
+  const zhTarget = "接下来装上黄色的积木块";
+  const zhHeard = "接下来装上红色的积木块";
+  const zhCmp = compareLine({ text: zhTarget, heard: zhHeard, lang: "zh" });
+  assert.equal(isGrossMismatch(zhTarget, zhHeard, zhCmp.cer, "zh"), false);
+  const zhFlags = keyTermMismatch(zhTarget, zhHeard, "zh");
+  assert.deepEqual(zhFlags, [{ kind: "color", want: "yellow", heard: "red" }]);
+
+  // English & Korean colour/number swaps are flagged; matching spoken numbers clear via fold().
+  assert.deepEqual(keyTermMismatch("Place the blue tile on top", "Place the green tile on top", "en"), [
+    { kind: "color", want: "blue", heard: "green" },
+  ]);
+  assert.deepEqual(keyTermMismatch("Attach 4 plates here", "Attach 2 plates here", "en"), [
+    { kind: "number", want: "4", heard: "2" },
+  ]);
+  assert.deepEqual(keyTermMismatch("Attach two plates here", "Attach 2 plates here", "en"), []);
+  assert.deepEqual(keyTermMismatch("노란 블록을 올려 줘", "빨간 블록을 올려 줘", "ko"), [
+    { kind: "color", want: "yellow", heard: "red" },
+  ]);
+  assert.deepEqual(keyTermMismatch("노란 블록을 올려 줘", "노란 블록을 올려 줘", "ko"), []);
 });

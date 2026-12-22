@@ -11,7 +11,7 @@ import { ffmpeg, probeDuration, applyAtempo } from "./lib/ffmpeg.mjs";
 import { computeLineTimes, wordsProportional, HEAD_SILENCE_SEC, TAIL_SILENCE_SEC } from "./lib/timing.mjs";
 import { chooseProvider } from "./lib/choose-provider.mjs";
 import { resolvePythonPath } from "./lib/pyenv.mjs";
-import { compareLine, isGrossMismatch, tailCleared, pronounceFolds, sentenceEnds } from "./lib/stt-compare.mjs";
+import { compareLine, isGrossMismatch, tailCleared, pronounceFolds, sentenceEnds, keyTermMismatch } from "./lib/stt-compare.mjs";
 import { sttTranscribe, sttTranscribeLeveled } from "./lib/stt-engine.mjs";
 import { spokenText, stripCaptionBreaks } from "./lib/pronounce.mjs";
 import { forEngine, unknownMarks, applyDeliveryMark, EMOTIONS } from "./lib/tags.mjs";
@@ -1158,6 +1158,9 @@ export function applySttResult(lineOut, line, heard, sttWords, langCode, pronoun
   // Sentence-end audit on the transcript: each sentence's final syllable (advisory, END_CUT is the gate).
   const endsMissing = sentenceEnds(targetText, heard, langCode, names).filter((e) => !e.heard).map(({ sentence, final }) => ({ sentence, final }));
   if (endsMissing.length) lineOut.stt.endsMissing = endsMissing;
+  // Key-term audit (advisory): flags low-CER number/colour substitutions that slip under GROSS_CER.
+  const keyMismatches = keyTermMismatch(targetText, heard, langCode, names);
+  if (keyMismatches.length) lineOut.stt.keyTermMismatches = keyMismatches;
   if (model) lineOut.stt.model = model;
 
   if (gross) {

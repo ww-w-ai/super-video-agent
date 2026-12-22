@@ -70,28 +70,47 @@ photo and render it in Cycles. Test the Cycles device and time one frame first.
 
 **Lighting (any product):**
 - A soft photo-studio HDRI as the world, for light and reflections (confirmed: Poly Haven CC0
-  `studio_small_09`, 2k, strength 0.6; record the source and license of the one you use). Camera
-  rays see a plain seamless backdrop, not the HDRI.
-- Aim the HDRI's brightest area at the subject's face or front: derive the yaw from the model's
-  front direction and the camera (about 25 degrees off the camera axis, slightly above). Never
-  reuse a fixed world yaw on another model.
-- If the front still reads dull, add one large camera-side fill above the lens, its emission
-  fading to zero at the edges, hidden from the camera and from shadows.
-- Measure clipping on the light surfaces (share of pixels at 254 or above, about 1% at most) and
-  look at the render.
-- Avoid thin strip softboxes and plain rectangular area lights on glossy surfaces: they reflect
-  as hard-edged windows and tint the colour under them. When a stray tint appears, switch lights
-  off one at a time in test renders to find the one that makes it.
+  `studio_small_09`, 2k, strength `0.88` for bright vivid product stills; record the source and
+  license of the one you use). Camera rays see a plain seamless backdrop, not the HDRI.
+- Aim the HDRI's key highlight at the subject's front-3/4 face: derive the yaw from the model's
+  front direction and the camera (`off-cam` about `15°`, `light-el` about `45°`). Never reuse a
+  fixed world yaw on another model.
+- Use diffuse-only camera-side fill and opposite bounce cards (`visible_glossy = False`, hidden
+  from camera and shadows) so shadows lift cleanly without painting milky grazing-angle Fresnel
+  washout across glossy vertical walls.
+- Keep `clamp-direct` around `2.8` with gentle exposure lift (`+0.15`) and optional midtone lift
+  (e.g. saturation `1.18`, value `1.08`), while measuring clipping on light surfaces (share of pixels
+  at 254 or above, about 1% at most) and inspecting the render.
+- Avoid thin strip softboxes and plain rectangular area lights visible to glossy rays on shiny
+  surfaces: they reflect as hard-edged windows and wash out the colour under them. When a stray
+  tint or haze appears, toggle lights one at a time in test renders to isolate the culprit.
 
-**Brick seams (LEGO covers).** Default look L40y25: bevel 0.025, side gap 0.4 LDU, stacking gap 0.25 LDU,
-no crease. A project's cover renderer applies it always, with no legacy option; covers made with an older
-seam look are re-rendered when reused. Cover rigs with their own seam values keep them until adopted.
+**Hero framing (elongated vehicles and builds).** For elongated subjects, place the camera
+`20–34°` off dead-front (`elevation 14–16°`, `FOV 38–42°`) so the front face reads large and
+unmistakable while the rear body recedes cleanly in perspective instead of flattening into a side
+elevation.
 
-**Material (per subject).** Confirmed only on glossy ABS toy bricks: Principled BSDF roughness
-0.09, coat weight 0.6, coat roughness 0.07; 32 samples with denoising looked the same as 64 and
-256. Metal, glass and matte subjects are unverified: tune them on the first film that needs them,
-and check that metal does not mirror the HDRI's shapes badly and that clear parts keep an edge
-against the backdrop.
+**Brick seams (interlocking brick covers).**
+- Standard builds (`< 150` parts), look `L40y25`: bevel `0.025`, side gap `0.40 LDU`, stacking gap
+  `0.25 LDU`, no crease.
+- Complex models (`>= 150` parts): bevel `0.032`, side gap `0.70 LDU`, stacking gap `0.50 LDU`,
+  AO crease `0.80` (`dist 0.060`, `pow 2.0`), so dense builds preserve crisp individual brick
+  separation at small thumbnail sizes.
+A project's cover renderer applies its seam preset consistently with no legacy option; covers made
+with an older seam look are re-rendered when reused.
+
+**Material (per subject).** Confirmed on bright glossy ABS toy bricks: Principled BSDF `roughness`
+`0.09`, `Specular IOR Level` `0.35`, `coat weight` `0.28`, `coat roughness` `0.07` (lower coat
+weight avoids chalky grazing-angle Fresnel haze on saturated vertical walls while retaining crisp
+plastic highlights); 32 samples with denoising matched 64 and 256.
+- **Multi-color printed and transparent sub-meshes:** when importing baked part geometry whose
+  triangles are keyed by both main colour (`M`) and fixed colour keys (`c:<code>`, such as printed
+  faces, signs, lights, or clear glass), iterate all colour keys, assign per-face `material_index`,
+  and bind per-object material slots so sub-coloured surfaces render in their true colour or glass
+  shader rather than falling back to plain main-colour plastic.
+- Metal, glass and matte subjects should still be verified on the first film that needs them: check
+  that metal does not mirror harsh HDRI shapes and that clear parts keep a readable edge against
+  the backdrop.
 
 ## Reuse the audio and caption pipeline
 

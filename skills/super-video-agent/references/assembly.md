@@ -145,6 +145,16 @@ How to fix a failing order:
   with `ids`, or a `--groups` range). Its own build is checked too; its first part is free.
 - Underside parts: turn the model (or build them into a sub-assembly upside down and turn it over)
   so they arrive from above; do not slide them up through the base.
+  - **Two-frame build-order gate for upside-down `flip` units:** verify both frames before rendering:
+    - `G1` (display frame, rotated `180°` onto the table): `SUPPORT 0`, `CROSSING 0`, `from-below 0`.
+      If wheels or tyres extend past flat deck plates, apply a small `preLift` before flipping and
+      verify full-arc table clearance (`all flip angles >= 0`, mid-arc `15..165° >= 4.5 LDU`).
+    - `G2` (upright main build): verify every post-flip step against the flipped sub-assembly
+      (`SUPPORT 0`, `CROSSING 0`, `ORDER 0`).
+- **Full flight-arc collision check:** beyond the short linear arrival sweep (`travel` to `seatLen`),
+  also check the renderer's full animation path (`flyStart → arrive → snap`) against all
+  already-placed parts (`0` triangle crossings) so wide plates or long beams never cut through
+  neighbours while arcing into their arrival pose.
 - When no order can pass because the model itself hangs (a course or plate held only by the parts
   above it, common in generated terrain and voxel models), fix the model, not the order: give each
   hanging stack support from below with the same outside look (a 1x1 column in the hollow inside),
@@ -278,6 +288,19 @@ Further assembly techniques, each an example; a different or better way may be c
 - **Turning the model over.** When the next parts go on the other side, turn the whole model over
   (or move the camera round it) in its own short step, with a visible arrow or a pause, and the
   turn-over icon in the booklet. Do not change the view silently between two steps.
+- **Non-standard-only 3D guide arrows.** Show 3D directional insertion arrows only for non-standard
+  arrivals (sideways, angled, axle, or flipped insertions) and hide them on routine straight
+  top-down drops — in display frame, suppress arrows whenever `|dx| <= 0.1 && |dz| <= 0.1 && dy <= -0.9`.
+  This keeps the frame uncluttered while highlighting the exact steps where direction matters.
+- **Continuous flow & non-placement transition speed floor.** Keep build animation flowing
+  continuously with no dead still holds between steps. Non-placement motions (camera orbit turns,
+  180° flips, sub-assembly carries) do not teach placement on their own, so enforce a minimum speed
+  floor even in calm follow-along cuts:
+  - Camera reposition turns: `>= 60°/s` (`<= 2.2 s`)
+  - 180° model flips: `>= 120°/s` (`<= 2.0 s`)
+  - Sub-assembly carries: `>= 180 LDU/s` (`<= 2.0 s`)
+  Keep the actual part-seating cadence calm and easy to follow while moving swiftly through
+  repositioning transitions.
 - **Hidden parts.** A part that ends up behind others cannot be seen at the moment it is placed.
   Show it from the side it can be seen from, make the covering parts see-through for that step, or
   cut away the cover, then restore them. Check each step in a still: every part added in the step

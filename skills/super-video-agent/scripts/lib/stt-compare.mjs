@@ -313,3 +313,83 @@ function matchedTargetIndexes(a, b) {
   }
   return out;
 }
+
+// Canonical basic colour terms across common scripts so a 1-char semantic swap
+// (e.g. yellow -> red on a short line, CER ~0.09) is surfaced for review even
+// when overall CER stays well below GROSS_CER.
+const COLOR_PATTERNS = [
+  ["red", /(?<![a-z])red(?![a-z])|빨간|빨강|붉은|红|赤/gu],
+  ["yellow", /(?<![a-z])yellow(?![a-z])|노란|노랑|黄/gu],
+  ["blue", /(?<![a-z])blue(?![a-z])|파란|파랑|蓝|青/gu],
+  ["green", /(?<![a-z])green(?![a-z])|초록|녹색|연두|绿|緑/gu],
+  ["orange", /(?<![a-z])orange(?![a-z])|주황|橙/gu],
+  ["black", /(?<![a-z])black(?![a-z])|검정|검은|까만|黑|黒/gu],
+  ["white", /(?<![a-z])white(?![a-z])|하얀|하양|흰색|白/gu],
+  ["purple", /(?<![a-z])purple(?![a-z])|보라|紫/gu],
+  ["pink", /(?<![a-z])pink(?![a-z])|분홍|핑크|粉红/gu],
+  ["brown", /(?<![a-z])brown(?![a-z])|갈색|棕|茶色/gu],
+  ["gray", /(?<![a-z])gr[ae]y(?![a-z])|회색|灰/gu],
+];
+
+const SHORT_LINE_NORM_MAX = 24;
+
+function extractNumbers(foldedLower) {
+  return foldedLower.match(/\d+(?:\.\d+)?/g) || [];
+}
+
+function extractColors(foldedLower) {
+  const found = new Set();
+  for (const [canon, re] of COLOR_PATTERNS) {
+    re.lastIndex = 0;
+    if (re.test(foldedLower)) found.add(canon);
+  }
+  return found;
+}
+
+function multisetDiff(a, b) {
+  const counts = new Map();
+  for (const x of b) counts.set(x, (counts.get(x) || 0) + 1);
+  const missing = [];
+  for (const x of a) {
+    const c = counts.get(x) || 0;
+    if (c > 0) counts.set(x, c - 1);
+    else missing.push(x);
+  }
+  return missing;
+}
+
+/**
+ * Detect high-impact key-term substitutions (numbers or basic colour words)
+ * that can produce a low overall CER (e.g. a 1-character colour or digit swap
+ * on a short line) while flipping the spoken meaning.
+ * Returns an empty array when no key-term mismatch is detected.
+ * @param {string} target
+ * @param {string} heard
+ * @param {string|null} [lang]
+ * @param {[string,string][]|null} [names]
+ * @returns {{kind:"number"|"color", want:string, heard:string}[]}
+ */
+export function keyTermMismatch(target, heard, lang = null, names = null) {
+  const ft = fold(stripTags(target), lang, names).toLowerCase();
+  const fh = fold(String(heard ?? ""), lang, names).toLowerCase();
+  const issues = [];
+
+  const tNums = extractNumbers(ft);
+  const hNums = extractNumbers(fh);
+  const missingNums = multisetDiff(tNums, hNums);
+  const extraNums = multisetDiff(hNums, tNums);
+  if (missingNums.length || extraNums.length) {
+    issues.push({ kind: "number", want: missingNums.join(","), heard: extraNums.join(",") });
+  }
+
+  const tColors = extractColors(ft);
+  const hColors = extractColors(fh);
+  const missingColors = [...tColors].filter((c) => !hColors.has(c));
+  const extraColors = [...hColors].filter((c) => !tColors.has(c));
+  const normLen = normalize(stripTags(target), lang, names).length;
+  if (missingColors.length && (extraColors.length || normLen <= SHORT_LINE_NORM_MAX)) {
+    issues.push({ kind: "color", want: missingColors.join(","), heard: extraColors.join(",") });
+  }
+
+  return issues;
+}
